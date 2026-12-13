@@ -13,7 +13,7 @@
 
     <h1 class="page-title">抄送我的</h1>
 
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>发起人</label>

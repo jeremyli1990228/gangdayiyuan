@@ -15,7 +15,7 @@
       <h1 class="page-title">答卷记录</h1>
     </div>
 
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-item">
         <label>患者姓名</label>
         <input type="text" placeholder="请输入姓名" class="form-input" v-model="searchForm.name">

@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <div class="filter-bar">
+    <div class="filter-bar" v-search-enter="handleSearch">
       <div class="filter-row">
         <div class="filter-item">
           <label class="filter-label">提交人姓名</label>

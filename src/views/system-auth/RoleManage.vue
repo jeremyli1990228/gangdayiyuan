@@ -33,7 +33,7 @@
     </div>
     
     <!-- 搜索栏 -->
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>角色名称</label>
