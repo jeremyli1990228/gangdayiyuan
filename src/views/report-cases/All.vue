@@ -105,6 +105,11 @@ const searchForm = reactive({
   status: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  status: ''
+})
+
 const tableData = ref([])
 
 const currentPage = ref(1)
@@ -114,7 +119,7 @@ const jumpPage = ref(1)
 // 过滤后的数据
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.status && item.status !== searchForm.status) return false
+    if (appliedForm.status && item.status !== appliedForm.status) return false
     return true
   })
 })
@@ -128,11 +133,13 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 const handleReset = () => {
   searchForm.status = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

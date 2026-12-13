@@ -122,6 +122,11 @@ const searchForm = reactive({
   tag: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  tag: ''
+})
+
 // 词库列表数据
 const tableData = ref([
   { tag: '原因', content: '停车位不够', updateTime: '2023-10-20 12:45:40' },
@@ -140,7 +145,7 @@ const jumpPage = ref(1)
 
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.tag && item.tag !== searchForm.tag) return false
+    if (appliedForm.tag && item.tag !== appliedForm.tag) return false
     return true
   })
 })
@@ -154,12 +159,14 @@ const pagedData = computed(() => {
 
 // 查询
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 // 重置筛选条件
 const handleReset = () => {
   searchForm.tag = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

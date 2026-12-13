@@ -151,6 +151,18 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  templateName: '',
+  phone: '',
+  bizType: '',
+  deptName: '',
+  deptType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
 // 短信发送记录（当前无记录数据）
 const tableData = ref([])
 
@@ -165,13 +177,13 @@ const jumpPage = ref(1)
 // 筛选：空条件忽略，文本模糊匹配，下拉精确匹配，时间按日期前缀比较
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.templateName && !item.templateName.includes(searchForm.templateName)) return false
-    if (searchForm.phone && !item.phone.includes(searchForm.phone)) return false
-    if (searchForm.bizType && item.bizType !== searchForm.bizType) return false
-    if (searchForm.status && item.status !== searchForm.status) return false
+    if (appliedForm.templateName && !item.templateName.includes(appliedForm.templateName)) return false
+    if (appliedForm.phone && !item.phone.includes(appliedForm.phone)) return false
+    if (appliedForm.bizType && item.bizType !== appliedForm.bizType) return false
+    if (appliedForm.status && item.status !== appliedForm.status) return false
     const date = item.sendTime.slice(0, 10)
-    if (searchForm.startDate && date < searchForm.startDate) return false
-    if (searchForm.endDate && date > searchForm.endDate) return false
+    if (appliedForm.startDate && date < appliedForm.startDate) return false
+    if (appliedForm.endDate && date > appliedForm.endDate) return false
     return true
   })
 })
@@ -184,6 +196,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -196,6 +209,7 @@ const handleReset = () => {
   searchForm.status = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

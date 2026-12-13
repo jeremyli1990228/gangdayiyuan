@@ -115,6 +115,14 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  initiator: '',
+  caseNo: '',
+  startDate: '',
+  endDate: ''
+})
+
 const tableData = ref([
   {
     copyTime: '2026-08-07 11:31',
@@ -151,10 +159,10 @@ const jumpPage = ref(1)
 
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.initiator && !item.initiator.includes(searchForm.initiator)) return false
-    if (searchForm.caseNo && !item.caseNo.includes(searchForm.caseNo)) return false
-    if (searchForm.startDate && item.copyTime < searchForm.startDate) return false
-    if (searchForm.endDate && item.copyTime > searchForm.endDate + ' 23:59:59') return false
+    if (appliedForm.initiator && !item.initiator.includes(appliedForm.initiator)) return false
+    if (appliedForm.caseNo && !item.caseNo.includes(appliedForm.caseNo)) return false
+    if (appliedForm.startDate && item.copyTime < appliedForm.startDate) return false
+    if (appliedForm.endDate && item.copyTime > appliedForm.endDate + ' 23:59:59') return false
     return true
   })
 })
@@ -167,6 +175,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -175,6 +184,7 @@ const handleReset = () => {
   searchForm.caseNo = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

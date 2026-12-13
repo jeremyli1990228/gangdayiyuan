@@ -115,6 +115,11 @@ const searchForm = reactive({
   username: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  username: ''
+})
+
 // 用户数据
 const tableData = ref([
   {
@@ -175,7 +180,7 @@ const jumpPage = ref(1)
 // 过滤后的数据
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.username && !item.username.includes(searchForm.username)) return false
+    if (appliedForm.username && !item.username.includes(appliedForm.username)) return false
     return true
   })
 })
@@ -189,11 +194,13 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 const handleReset = () => {
   searchForm.username = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

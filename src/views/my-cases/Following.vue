@@ -228,6 +228,17 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  caseNo: '',
+  feedbackPerson: '',
+  department: '',
+  caseStatus: '',
+  caseType: '',
+  startDate: '',
+  endDate: ''
+})
+
 const currentPage = ref(1)
 const pageSize = ref(10)
 const jumpPage = ref(1)
@@ -235,15 +246,15 @@ const jumpPage = ref(1)
 // 空条件忽略；文本模糊匹配；下拉精确匹配；日期比较前 10 位
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.caseNo && !String(item.caseNo).includes(searchForm.caseNo)) return false
-    if (searchForm.feedbackPerson && !String(item.feedbackPerson).includes(searchForm.feedbackPerson)) return false
-    if (searchForm.department && item.department !== searchForm.department) return false
-    if (searchForm.caseStatus && item.caseStatus !== searchForm.caseStatus) return false
-    if (searchForm.caseType && item.caseType !== searchForm.caseType) return false
+    if (appliedForm.caseNo && !String(item.caseNo).includes(appliedForm.caseNo)) return false
+    if (appliedForm.feedbackPerson && !String(item.feedbackPerson).includes(appliedForm.feedbackPerson)) return false
+    if (appliedForm.department && item.department !== appliedForm.department) return false
+    if (appliedForm.caseStatus && item.caseStatus !== appliedForm.caseStatus) return false
+    if (appliedForm.caseType && item.caseType !== appliedForm.caseType) return false
     // 数据中无受理时间字段，按最后更新时间近似过滤
     const updateDate = String(item.lastUpdateTime || '').slice(0, 10)
-    if (searchForm.startDate && updateDate < searchForm.startDate.slice(0, 10)) return false
-    if (searchForm.endDate && updateDate > searchForm.endDate.slice(0, 10)) return false
+    if (appliedForm.startDate && updateDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && updateDate > appliedForm.endDate.slice(0, 10)) return false
     return true
   })
 })
@@ -256,6 +267,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -267,6 +279,7 @@ const handleReset = () => {
   searchForm.caseType = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

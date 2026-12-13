@@ -122,6 +122,12 @@ const searchForm = reactive({
   parentDept: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  deptName: '',
+  parentDept: ''
+})
+
 const tableData = ref([
   { deptName: '服务测试', parentDept: '', memberCount: 1 },
   { deptName: '测试部门一', parentDept: '服务测试', memberCount: 1 },
@@ -137,8 +143,8 @@ const jumpPage = ref(1)
 // 筛选：空条件忽略，文本模糊匹配，下拉精确匹配
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.deptName && !item.deptName.includes(searchForm.deptName)) return false
-    if (searchForm.parentDept && item.parentDept !== searchForm.parentDept) return false
+    if (appliedForm.deptName && !item.deptName.includes(appliedForm.deptName)) return false
+    if (appliedForm.parentDept && item.parentDept !== appliedForm.parentDept) return false
     return true
   })
 })
@@ -151,12 +157,14 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 const handleReset = () => {
   searchForm.deptName = ''
   searchForm.parentDept = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

@@ -126,6 +126,15 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  initiator: '',
+  applicationType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
 const tableData = ref([
   {
     caseNumber: '000157420231022002',
@@ -147,12 +156,12 @@ const jumpPage = ref(1)
 // 空条件忽略；文本模糊匹配；下拉精确匹配；日期比较前 10 位
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.initiator && !String(item.initiator).includes(searchForm.initiator)) return false
-    if (searchForm.applicationType && item.applicationType !== searchForm.applicationType) return false
-    if (searchForm.status && item.status !== searchForm.status) return false
+    if (appliedForm.initiator && !String(item.initiator).includes(appliedForm.initiator)) return false
+    if (appliedForm.applicationType && item.applicationType !== appliedForm.applicationType) return false
+    if (appliedForm.status && item.status !== appliedForm.status) return false
     const submitDate = String(item.submitTime || '').slice(0, 10)
-    if (searchForm.startDate && submitDate < searchForm.startDate.slice(0, 10)) return false
-    if (searchForm.endDate && submitDate > searchForm.endDate.slice(0, 10)) return false
+    if (appliedForm.startDate && submitDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && submitDate > appliedForm.endDate.slice(0, 10)) return false
     return true
   })
 })
@@ -165,6 +174,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -174,6 +184,7 @@ const handleReset = () => {
   searchForm.status = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

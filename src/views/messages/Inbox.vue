@@ -106,6 +106,12 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  startDate: '',
+  endDate: ''
+})
+
 const tableData = ref([
   {
     subject: '案件审批成功通知',
@@ -147,8 +153,8 @@ const jumpPage = ref(1)
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
     const date = item.time.slice(0, 10)
-    if (searchForm.startDate && date < searchForm.startDate) return false
-    if (searchForm.endDate && date > searchForm.endDate) return false
+    if (appliedForm.startDate && date < appliedForm.startDate) return false
+    if (appliedForm.endDate && date > appliedForm.endDate) return false
     return true
   })
 })
@@ -161,12 +167,14 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 const handleReset = () => {
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

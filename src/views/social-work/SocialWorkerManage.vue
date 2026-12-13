@@ -139,6 +139,15 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  jobTitle: '',
+  workerName: '',
+  workerPhone: '',
+  startDate: '',
+  endDate: ''
+})
+
 // 表格数据（当前暂无数据，接入数据后由 pagedData 渲染）
 const tableData = ref([])
 
@@ -148,11 +157,11 @@ const jumpPage = ref(1)
 
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.jobTitle && !item.jobTitle.includes(searchForm.jobTitle)) return false
-    if (searchForm.workerName && !item.workerName.includes(searchForm.workerName)) return false
-    if (searchForm.workerPhone && !item.workerPhone.includes(searchForm.workerPhone)) return false
-    if (searchForm.startDate && item.signupTime.slice(0, 10) < searchForm.startDate) return false
-    if (searchForm.endDate && item.signupTime.slice(0, 10) > searchForm.endDate) return false
+    if (appliedForm.jobTitle && !item.jobTitle.includes(appliedForm.jobTitle)) return false
+    if (appliedForm.workerName && !item.workerName.includes(appliedForm.workerName)) return false
+    if (appliedForm.workerPhone && !item.workerPhone.includes(appliedForm.workerPhone)) return false
+    if (appliedForm.startDate && item.signupTime.slice(0, 10) < appliedForm.startDate) return false
+    if (appliedForm.endDate && item.signupTime.slice(0, 10) > appliedForm.endDate) return false
     return true
   })
 })
@@ -166,6 +175,7 @@ const pagedData = computed(() => {
 
 // 查询
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -176,6 +186,7 @@ const handleReset = () => {
   searchForm.workerPhone = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

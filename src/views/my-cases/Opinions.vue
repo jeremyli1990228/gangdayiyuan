@@ -125,6 +125,13 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  initiator: '',
+  startDate: '',
+  endDate: ''
+})
+
 const currentPage = ref(1)
 const pageSize = ref(10)
 const jumpPage = ref(1)
@@ -132,10 +139,10 @@ const jumpPage = ref(1)
 // 空条件忽略；文本模糊匹配；日期比较前 10 位
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.initiator && !String(item.initiator).includes(searchForm.initiator)) return false
+    if (appliedForm.initiator && !String(item.initiator).includes(appliedForm.initiator)) return false
     const transferDate = String(item.transferTime || '').slice(0, 10)
-    if (searchForm.startDate && transferDate < searchForm.startDate.slice(0, 10)) return false
-    if (searchForm.endDate && transferDate > searchForm.endDate.slice(0, 10)) return false
+    if (appliedForm.startDate && transferDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && transferDate > appliedForm.endDate.slice(0, 10)) return false
     return true
   })
 })
@@ -148,6 +155,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -155,6 +163,7 @@ const handleReset = () => {
   searchForm.initiator = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

@@ -193,6 +193,14 @@ const searchForm = ref({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = ref({
+  name: '',
+  source: '',
+  startDate: '',
+  endDate: ''
+})
+
 const surveyRecords = ref([
   {
     id: 1,
@@ -294,15 +302,15 @@ const surveyRecords = ref([
 const filteredRecords = computed(() => {
   let result = surveyRecords.value
   
-  if (searchForm.value.name) {
+  if (appliedForm.value.name) {
     result = result.filter(item => 
-      item.patientName.includes(searchForm.value.name)
+      item.patientName.includes(appliedForm.value.name)
     )
   }
   
-  if (searchForm.value.source) {
+  if (appliedForm.value.source) {
     result = result.filter(item => 
-      item.source === searchForm.value.source
+      item.source === appliedForm.value.source
     )
   }
   
@@ -337,6 +345,7 @@ const showDetail = (item) => {
 }
 
 const handleSearch = () => {
+  Object.assign(appliedForm.value, searchForm.value)
   console.log('搜索:', searchForm.value)
 }
 
@@ -347,6 +356,7 @@ const handleReset = () => {
     startDate: '',
     endDate: ''
   }
+  Object.assign(appliedForm.value, searchForm.value)
 }
 </script>
 

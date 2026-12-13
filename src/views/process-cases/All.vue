@@ -290,6 +290,19 @@ const searchForm = reactive({
   person: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  caseNo: '',
+  patientName: '',
+  department: '',
+  caseStatus: '',
+  startDate: '',
+  endDate: '',
+  caseType: '',
+  deptCategory: '',
+  person: ''
+})
+
 // 下拉选项由数据去重生成
 const departmentOptions = computed(() => [...new Set(tableData.value.map(item => item.department))])
 const caseStatusOptions = computed(() => [...new Set(tableData.value.map(item => item.caseStatus))])
@@ -302,15 +315,15 @@ const jumpPage = ref(1)
 // 空条件不参与过滤；文本模糊匹配，下拉精确匹配，日期比较前 10 位
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.caseNo && !String(item.caseNo).includes(searchForm.caseNo)) return false
-    if (searchForm.patientName && !String(item.patientName).includes(searchForm.patientName)) return false
-    if (searchForm.department && item.department !== searchForm.department) return false
-    if (searchForm.caseStatus && item.caseStatus !== searchForm.caseStatus) return false
-    if (searchForm.caseType && item.caseType !== searchForm.caseType) return false
+    if (appliedForm.caseNo && !String(item.caseNo).includes(appliedForm.caseNo)) return false
+    if (appliedForm.patientName && !String(item.patientName).includes(appliedForm.patientName)) return false
+    if (appliedForm.department && item.department !== appliedForm.department) return false
+    if (appliedForm.caseStatus && item.caseStatus !== appliedForm.caseStatus) return false
+    if (appliedForm.caseType && item.caseType !== appliedForm.caseType) return false
     // 科室类别、涉及人员暂无对应数据字段，不做过滤
     const acceptDate = String(item.acceptTime || '').slice(0, 10)
-    if (searchForm.startDate && acceptDate < searchForm.startDate.slice(0, 10)) return false
-    if (searchForm.endDate && acceptDate > searchForm.endDate.slice(0, 10)) return false
+    if (appliedForm.startDate && acceptDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && acceptDate > appliedForm.endDate.slice(0, 10)) return false
     return true
   })
 })
@@ -324,6 +337,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -337,6 +351,7 @@ const handleReset = () => {
   searchForm.caseType = ''
   searchForm.deptCategory = ''
   searchForm.person = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

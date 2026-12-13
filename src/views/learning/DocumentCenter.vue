@@ -115,6 +115,11 @@ const searchForm = reactive({
   name: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  name: ''
+})
+
 // 文档数据
 const tableData = ref([
   {
@@ -131,7 +136,7 @@ const jumpPage = ref(1)
 // 筛选：空条件忽略，名称模糊匹配
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.name && !item.name.includes(searchForm.name)) return false
+    if (appliedForm.name && !item.name.includes(appliedForm.name)) return false
     return true
   })
 })
@@ -144,11 +149,13 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
 const handleReset = () => {
   searchForm.name = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

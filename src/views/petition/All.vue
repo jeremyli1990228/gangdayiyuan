@@ -209,6 +209,18 @@ const searchForm = reactive({
   endDate: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  caseNo: '',
+  feedbackName: '',
+  department: '',
+  status: '',
+  category: '',
+  urgency: '',
+  startDate: '',
+  endDate: ''
+})
+
 const tableData = ref([
   {
     id: '001',
@@ -295,15 +307,15 @@ const tableData = ref([
 // 筛选后的数据
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.caseNo && !item.caseNo.includes(searchForm.caseNo)) return false
-    if (searchForm.feedbackName && !item.feedbackName.includes(searchForm.feedbackName)) return false
-    if (searchForm.department && !item.department.includes(searchForm.department)) return false
-    if (searchForm.status && item.status !== searchForm.status) return false
-    if (searchForm.category && item.category !== searchForm.category) return false
-    if (searchForm.urgency && item.urgency !== searchForm.urgency) return false
+    if (appliedForm.caseNo && !item.caseNo.includes(appliedForm.caseNo)) return false
+    if (appliedForm.feedbackName && !item.feedbackName.includes(appliedForm.feedbackName)) return false
+    if (appliedForm.department && !item.department.includes(appliedForm.department)) return false
+    if (appliedForm.status && item.status !== appliedForm.status) return false
+    if (appliedForm.category && item.category !== appliedForm.category) return false
+    if (appliedForm.urgency && item.urgency !== appliedForm.urgency) return false
     const signDate = (item.signDate || '').slice(0, 10)
-    if (searchForm.startDate && signDate < searchForm.startDate) return false
-    if (searchForm.endDate && signDate > searchForm.endDate) return false
+    if (appliedForm.startDate && signDate < appliedForm.startDate) return false
+    if (appliedForm.endDate && signDate > appliedForm.endDate) return false
     return true
   })
 })
@@ -318,6 +330,7 @@ const pagedData = computed(() => {
 
 // 查询：回到第 1 页
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -331,6 +344,7 @@ const handleReset = () => {
   searchForm.urgency = ''
   searchForm.startDate = ''
   searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 

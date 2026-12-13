@@ -133,6 +133,13 @@ const searchForm = reactive({
   phone: ''
 })
 
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  name: '',
+  admissionNo: '',
+  phone: ''
+})
+
 const tableData = ref([
   {
     admissionNo: '20240001',
@@ -183,9 +190,9 @@ const jumpPage = ref(1)
 // 筛选：空条件忽略，文本模糊匹配
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
-    if (searchForm.name && !item.name.includes(searchForm.name)) return false
-    if (searchForm.admissionNo && !item.admissionNo.includes(searchForm.admissionNo)) return false
-    if (searchForm.phone && !item.phone.includes(searchForm.phone)) return false
+    if (appliedForm.name && !item.name.includes(appliedForm.name)) return false
+    if (appliedForm.admissionNo && !item.admissionNo.includes(appliedForm.admissionNo)) return false
+    if (appliedForm.phone && !item.phone.includes(appliedForm.phone)) return false
     return true
   })
 })
@@ -198,6 +205,7 @@ const pagedData = computed(() => {
 })
 
 const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
@@ -205,6 +213,7 @@ const handleReset = () => {
   searchForm.name = ''
   searchForm.admissionNo = ''
   searchForm.phone = ''
+  Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
 
