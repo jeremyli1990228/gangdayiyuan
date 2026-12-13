@@ -14,7 +14,7 @@
     <div class="page-header">
       <h1 class="page-title">用户管理</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
@@ -30,11 +30,11 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>用户名</label>
-          <input type="text" class="form-input" style="width: 250px;"/>
+          <input type="text" class="form-input" style="width: 250px;" v-model="searchForm.username"/>
         </div>
       </div>
     </div>
@@ -52,131 +52,42 @@
           <div class="table-cell" style="width: 180px;">操作</div>
         </div>
         <div class="table-body">
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">1</div>
-            <div class="table-cell" style="width: 150px;">admin</div>
-            <div class="table-cell" style="width: 180px;">18875150647</div>
+          <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+            <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.username }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.phone }}</div>
             <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">管理员</span>
+              <span class="role-tag" v-for="role in item.roles" :key="role">{{ role }}</span>
             </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2019-11-28 09:54:43</div>
+            <div class="table-cell" style="width: 120px;"><span class="status-active">{{ item.status }}</span></div>
+            <div class="table-cell" style="width: 200px;">{{ item.createTime }}</div>
             <div class="table-cell" style="width: 180px;">
               <a href="#" class="action-link edit">编辑</a>
               <a href="#" class="action-link delete">删除</a>
             </div>
           </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">2</div>
-            <div class="table-cell" style="width: 150px;">PRO_ADMIN</div>
-            <div class="table-cell" style="width: 180px;">18875150647</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">PRO员工</span>
-              <span class="role-tag">管理员</span>
-              <span class="role-tag">PRO管理员</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2020-05-15 23:57:15</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">3</div>
-            <div class="table-cell" style="width: 150px;">TCE005</div>
-            <div class="table-cell" style="width: 180px;">18875150647</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">PRO管理员</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2023-05-05 21:11:54</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">4</div>
-            <div class="table-cell" style="width: 150px;">15801007760</div>
-            <div class="table-cell" style="width: 180px;">15801007760</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">PRO员工</span>
-              <span class="role-tag">普通科室员工</span>
-              <span class="role-tag">PRO管理员</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2023-06-29 21:38:16</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">5</div>
-            <div class="table-cell" style="width: 150px;">15801007761</div>
-            <div class="table-cell" style="width: 180px;">15801007761</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">PRO员工</span>
-              <span class="role-tag">普通科室员工</span>
-              <span class="role-tag">PRO管理员</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2023-06-29 21:40:16</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">6</div>
-            <div class="table-cell" style="width: 150px;">15801007762</div>
-            <div class="table-cell" style="width: 180px;">15801007762</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">PRO员工</span>
-              <span class="role-tag">普通科室员工</span>
-              <span class="role-tag">PRO管理员</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2023-06-29 21:42:31</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">7</div>
-            <div class="table-cell" style="width: 150px;">TEST1</div>
-            <div class="table-cell" style="width: 180px;">18875263245</div>
-            <div class="table-cell" style="width: 300px;">
-              <span class="role-tag">科室主任</span>
-            </div>
-            <div class="table-cell" style="width: 120px;"><span class="status-active">正常</span></div>
-            <div class="table-cell" style="width: 200px;">2023-10-21 17:47:17</div>
-            <div class="table-cell" style="width: 180px;">
-              <a href="#" class="action-link edit">编辑</a>
-              <a href="#" class="action-link delete">删除</a>
-            </div>
+          <div class="empty-state" v-if="filteredData.length === 0">
+            <div class="empty-text">暂无数据</div>
           </div>
         </div>
       </div>
     </div>
     
       <div class="pagination">
-        <div class="pagination-info">共 7 条</div>
-        <select class="pagination-select">
-          <option selected>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -184,7 +95,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -193,8 +104,103 @@
 </template>
 
 <script setup>
+import { ref, reactive, computed } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  username: ''
+})
+
+// 用户数据
+const tableData = ref([
+  {
+    username: 'admin',
+    phone: '18875150647',
+    roles: ['管理员'],
+    status: '正常',
+    createTime: '2019-11-28 09:54:43'
+  },
+  {
+    username: 'PRO_ADMIN',
+    phone: '18875150647',
+    roles: ['PRO员工', '管理员', 'PRO管理员'],
+    status: '正常',
+    createTime: '2020-05-15 23:57:15'
+  },
+  {
+    username: 'TCE005',
+    phone: '18875150647',
+    roles: ['PRO管理员'],
+    status: '正常',
+    createTime: '2023-05-05 21:11:54'
+  },
+  {
+    username: '15801007760',
+    phone: '15801007760',
+    roles: ['PRO员工', '普通科室员工', 'PRO管理员'],
+    status: '正常',
+    createTime: '2023-06-29 21:38:16'
+  },
+  {
+    username: '15801007761',
+    phone: '15801007761',
+    roles: ['PRO员工', '普通科室员工', 'PRO管理员'],
+    status: '正常',
+    createTime: '2023-06-29 21:40:16'
+  },
+  {
+    username: '15801007762',
+    phone: '15801007762',
+    roles: ['PRO员工', '普通科室员工', 'PRO管理员'],
+    status: '正常',
+    createTime: '2023-06-29 21:42:31'
+  },
+  {
+    username: 'TEST1',
+    phone: '18875263245',
+    roles: ['科室主任'],
+    status: '正常',
+    createTime: '2023-10-21 17:47:17'
+  }
+])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 过滤后的数据
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.username && !item.username.includes(searchForm.username)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+// 当前页数据
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.username = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -375,6 +381,19 @@ const goBack = () => {
 
 .table-row .table-cell {
   font-weight: normal;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
 }
 
 .role-tag {

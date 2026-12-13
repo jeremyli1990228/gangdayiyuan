@@ -14,7 +14,7 @@
     <div class="page-header">
       <h1 class="page-title">密钥管理</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
@@ -30,11 +30,11 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>类型</label>
-          <input type="text" class="form-input" placeholder="请输入" style="width: 200px;"/>
+          <input type="text" class="form-input" placeholder="请输入" style="width: 200px;" v-model="searchForm.type"/>
         </div>
       </div>
     </div>
@@ -51,34 +51,48 @@
             <div class="table-cell" style="width: 180px;">创建时间</div>
             <div class="table-cell" style="width: 100px;">操作</div>
           </div>
-          <div class="empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#d9d9d9" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 6h-3V4a3 3 0 00-6 0v2H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2z" stroke-width="1.5"/>
-              <polyline points="14 2 14 8 20 8" stroke-width="1.5"/>
-              <line x1="16" y1="13" x2="8" y2="13" stroke-width="1.5"/>
-              <line x1="16" y1="17" x2="8" y2="17" stroke-width="1.5"/>
-              <polyline points="10 9 9 9 8 9" stroke-width="1.5"/>
-            </svg>
-            <div class="empty-text">暂无数据</div>
+          <div class="table-body">
+            <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+              <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+              <div class="table-cell" style="width: 120px;">{{ item.type }}</div>
+              <div class="table-cell" style="width: 200px;">{{ item.description }}</div>
+              <div class="table-cell" style="width: 150px;">{{ item.appId }}</div>
+              <div class="table-cell" style="width: 200px;">{{ item.appSecret }}</div>
+              <div class="table-cell" style="width: 180px;">{{ item.createTime }}</div>
+              <div class="table-cell" style="width: 100px;">
+                <a href="#" class="action-link">编辑</a>
+                <a href="#" class="action-link delete">删除</a>
+              </div>
+            </div>
+            <div class="empty-state" v-if="filteredData.length === 0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#d9d9d9" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6h-3V4a3 3 0 00-6 0v2H4a2 2 0 00-2 2v11a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2z" stroke-width="1.5"/>
+                <polyline points="14 2 14 8 20 8" stroke-width="1.5"/>
+                <line x1="16" y1="13" x2="8" y2="13" stroke-width="1.5"/>
+                <line x1="16" y1="17" x2="8" y2="17" stroke-width="1.5"/>
+                <polyline points="10 9 9 9 8 9" stroke-width="1.5"/>
+              </svg>
+              <div class="empty-text">暂无数据</div>
+            </div>
           </div>
         </div>
       </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 0 条</div>
-        <select class="pagination-select">
-          <option selected>20条/页</option>
-          <option>10条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="20">20条/页</option>
+          <option value="10">10条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -86,7 +100,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -95,8 +109,53 @@
 </template>
 
 <script setup>
+import { ref, reactive, computed } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  type: ''
+})
+
+// 密钥数据（暂未配置）
+const tableData = ref([])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 过滤后的数据
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.type && !item.type.includes(searchForm.type)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+// 当前页数据
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.type = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -259,6 +318,35 @@ const goBack = () => {
   color: #333;
   text-align: left;
   flex-shrink: 0;
+}
+
+.table-body {
+  padding: 0;
+}
+
+.table-row {
+  display: flex;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row .table-cell {
+  font-weight: normal;
+}
+
+.action-link {
+  font-size: 14px;
+  text-decoration: none;
+  margin-right: 16px;
+  color: #1890ff;
+}
+
+.action-link.delete {
+  color: #f5222d;
 }
 
 .empty-state {

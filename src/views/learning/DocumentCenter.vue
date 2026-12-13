@@ -14,7 +14,7 @@
     <div class="page-header">
       <h1 class="page-title">文档库</h1>
       <div class="page-header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
@@ -32,10 +32,10 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-item">
         <label>名称</label>
-        <input type="text" placeholder="请输入" class="form-input">
+        <input type="text" v-model="searchForm.name" placeholder="请输入" class="form-input">
       </div>
     </div>
     
@@ -48,11 +48,11 @@
         <div class="table-cell" style="width: 100px;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row">
-          <div class="table-cell" style="width: 80px;">1</div>
-          <div class="table-cell" style="width: 200px;">sqexPatch.dll</div>
-          <div class="table-cell" style="width: 150px;"></div>
-          <div class="table-cell" style="width: 180px;">2023-10-22 11:09:25</div>
+        <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+          <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+          <div class="table-cell" style="width: 200px;">{{ item.name }}</div>
+          <div class="table-cell" style="width: 150px;">{{ item.source }}</div>
+          <div class="table-cell" style="width: 180px;">{{ item.uploadTime }}</div>
           <div class="table-cell" style="width: 100px;">
             <button class="action-btn">
               <svg viewBox="0 0 24 24" fill="none" stroke="#1890ff" xmlns="http://www.w3.org/2000/svg">
@@ -70,30 +70,33 @@
             </button>
           </div>
         </div>
+        <div class="empty-state" v-if="pagedData.length === 0">
+          <span class="empty-text">暂无数据</span>
+        </div>
       </div>
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 1 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
           <option value="20">20条/页</option>
           <option value="50">50条/页</option>
         </select>
-        <button class="page-btn" disabled>
+        <button class="page-btn" :disabled="currentPage === 1" @click="currentPage--">
           <svg viewBox="0 0 24 24" fill="none" stroke="#999" xmlns="http://www.w3.org/2000/svg">
             <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn" disabled>
+        <button class="page-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
           <svg viewBox="0 0 24 24" fill="none" stroke="#999" xmlns="http://www.w3.org/2000/svg">
             <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
         <div class="page-jump">
-          前往 <input type="number" class="page-input" value="1"> 页
+          前往 <input type="number" class="page-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"> 页
         </div>
       </div>
     </div>
@@ -101,8 +104,58 @@
 </template>
 
 <script setup>
+import { ref, reactive, computed } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  name: ''
+})
+
+// 文档数据
+const tableData = ref([
+  {
+    name: 'sqexPatch.dll',
+    source: '',
+    uploadTime: '2023-10-22 11:09:25'
+  }
+])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 筛选：空条件忽略，名称模糊匹配
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.name && !item.name.includes(searchForm.name)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.name = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -296,6 +349,18 @@ const goBack = () => {
   display: flex;
   align-items: center;
   font-size: 14px;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
 }
 
 .action-btn {

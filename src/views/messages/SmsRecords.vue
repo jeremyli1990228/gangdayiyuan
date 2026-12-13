@@ -14,7 +14,7 @@
     <div class="page-header">
       <h1 class="page-title">短信记录</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
@@ -24,43 +24,45 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>模板名称</label>
-          <input type="text" placeholder="模板名称" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.templateName" placeholder="模板名称" class="form-input" style="width: 220px;"/>
         </div>
         <div class="form-item">
           <label>手机号码</label>
-          <input type="text" placeholder="手机号码" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.phone" placeholder="手机号码" class="form-input" style="width: 220px;"/>
         </div>
         <div class="form-item">
           <label>业务类型</label>
-          <select class="form-select" style="width: 180px;">
+          <select class="form-select" v-model="searchForm.bizType" style="width: 180px;">
             <option value="">请选择</option>
+            <option v-for="opt in bizTypeOptions" :key="opt" :value="opt">{{ opt }}</option>
           </select>
         </div>
         <div class="form-item">
           <label>涉及科室</label>
-          <input type="text" placeholder="涉及科室名" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.deptName" placeholder="涉及科室名" class="form-input" style="width: 220px;"/>
         </div>
       </div>
       <div class="form-row" style="margin-top: 16px;">
         <div class="form-item">
           <label>科室类型</label>
-          <input type="text" placeholder="科室类型" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.deptType" placeholder="科室类型" class="form-input" style="width: 220px;"/>
         </div>
         <div class="form-item">
           <label>发送状态</label>
-          <select class="form-select" style="width: 180px;">
+          <select class="form-select" v-model="searchForm.status" style="width: 180px;">
             <option value="">请选择</option>
+            <option v-for="opt in statusOptions" :key="opt" :value="opt">{{ opt }}</option>
           </select>
         </div>
         <div class="form-item">
           <label>发送时间</label>
-          <input type="date" placeholder="开始日期" class="form-input" style="width: 180px;"/>
+          <input type="date" v-model="searchForm.startDate" placeholder="开始日期" class="form-input" style="width: 180px;"/>
           <span class="form-separator">至</span>
-          <input type="date" placeholder="结束日期" class="form-input" style="width: 180px;"/>
+          <input type="date" v-model="searchForm.endDate" placeholder="结束日期" class="form-input" style="width: 180px;"/>
         </div>
       </div>
     </div>
@@ -79,7 +81,17 @@
           <div class="table-cell" style="width: 100px;">操作</div>
         </div>
         <div class="table-body">
-          <div class="empty-state">
+          <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+            <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.templateName }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.bizType }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.phone }}</div>
+            <div class="table-cell" style="width: 220px;">{{ item.content }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.sendTime }}</div>
+            <div class="table-cell" style="width: 120px;">{{ item.status }}</div>
+            <div class="table-cell" style="width: 100px;"></div>
+          </div>
+          <div class="empty-state" v-if="pagedData.length === 0">
             <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="#d9d9d9" xmlns="http://www.w3.org/2000/svg">
               <path d="M20 7h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" stroke-width="1.5"/>
               <path d="M16 5V4a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" stroke-width="1.5"/>
@@ -91,20 +103,20 @@
     </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 0 条</div>
-        <select class="pagination-select">
-          <option>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -112,7 +124,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -121,8 +133,76 @@
 </template>
 
 <script setup>
+import { ref, reactive, computed } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  templateName: '',
+  phone: '',
+  bizType: '',
+  deptName: '',
+  deptType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
+// 短信发送记录（当前无记录数据）
+const tableData = ref([])
+
+// 下拉选项：取数据去重值
+const bizTypeOptions = computed(() => [...new Set(tableData.value.map(item => item.bizType).filter(Boolean))])
+const statusOptions = computed(() => [...new Set(tableData.value.map(item => item.status).filter(Boolean))])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 筛选：空条件忽略，文本模糊匹配，下拉精确匹配，时间按日期前缀比较
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.templateName && !item.templateName.includes(searchForm.templateName)) return false
+    if (searchForm.phone && !item.phone.includes(searchForm.phone)) return false
+    if (searchForm.bizType && item.bizType !== searchForm.bizType) return false
+    if (searchForm.status && item.status !== searchForm.status) return false
+    const date = item.sendTime.slice(0, 10)
+    if (searchForm.startDate && date < searchForm.startDate) return false
+    if (searchForm.endDate && date > searchForm.endDate) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.templateName = ''
+  searchForm.phone = ''
+  searchForm.bizType = ''
+  searchForm.deptName = ''
+  searchForm.deptType = ''
+  searchForm.status = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 

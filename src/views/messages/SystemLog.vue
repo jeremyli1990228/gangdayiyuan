@@ -14,14 +14,14 @@
     <div class="page-header">
       <h1 class="page-title">系统日志</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
           </svg>
           查询
         </button>
-        <button class="btn" style="background-color: #faad14; color: #fff;">
+        <button class="btn" style="background-color: #faad14; color: #fff;" @click="handleReset">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M19 6h5M5 6h5M5 12h14M5 18h14M14 2v4M10 6v4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -30,27 +30,32 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>案件编号</label>
-          <input type="text" placeholder="案件编号" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.caseNo" placeholder="案件编号" class="form-input" style="width: 220px;"/>
         </div>
         <div class="form-item">
           <label>操作类型</label>
-          <select class="form-select" style="width: 200px;">
+          <select class="form-select" v-model="searchForm.opType" style="width: 200px;">
             <option value="">请选择</option>
+            <option value="案件完结申请">案件完结申请</option>
+            <option value="案件完结审批">案件完结审批</option>
+            <option value="联系客户">联系客户</option>
+            <option value="录入案件信息">录入案件信息</option>
+            <option value="编辑案件">编辑案件</option>
           </select>
         </div>
         <div class="form-item">
           <label>操作人</label>
-          <input type="text" placeholder="操作人" class="form-input" style="width: 220px;"/>
+          <input type="text" v-model="searchForm.operator" placeholder="操作人" class="form-input" style="width: 220px;"/>
         </div>
         <div class="form-item">
           <label>创建时间</label>
-          <input type="date" placeholder="开始日期" class="form-input" style="width: 180px;"/>
+          <input type="date" v-model="searchForm.startDate" placeholder="开始日期" class="form-input" style="width: 180px;"/>
           <span class="form-separator">至</span>
-          <input type="date" placeholder="结束日期" class="form-input" style="width: 180px;"/>
+          <input type="date" v-model="searchForm.endDate" placeholder="结束日期" class="form-input" style="width: 180px;"/>
         </div>
       </div>
     </div>
@@ -69,130 +74,38 @@
           <div class="table-cell" style="width: 180px;">创建时间</div>
         </div>
         <div class="table-body">
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">1</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">案件完结申请</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2023-10-22 15:52:38</div>
+          <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+            <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">{{ item.caseNo }}</span></div>
+            <div class="table-cell" style="width: 200px;">{{ item.opType }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.operator }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.operatorDept }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.assignee }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.assigneeDept }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.createTime }}</div>
           </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">2</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">案件完结审批</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;"></div>
-            <div class="table-cell" style="width: 180px;"></div>
-            <div class="table-cell" style="width: 180px;">2026-06-01 01:15:51</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">3</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">联系客户</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-06-01 01:12:37</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">4</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">录入案件信息</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-05-31 03:56:53</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">5</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">编辑案件</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 04:52:37</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">6</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">录入案件信息</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 03:11:34</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">7</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">编辑案件</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 03:11:11</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">8</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">录入案件信息</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 03:10:42</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">9</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">编辑案件</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 03:09:30</div>
-          </div>
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">10</div>
-            <div class="table-cell" style="width: 200px;"><span style="color: #1890ff; cursor: pointer;">000157412023102001</span></div>
-            <div class="table-cell" style="width: 200px;">录入案件信息</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 150px;">付世平</div>
-            <div class="table-cell" style="width: 180px;">测试部门一</div>
-            <div class="table-cell" style="width: 180px;">2026-03-02 03:06:18</div>
+          <div class="empty-state" v-if="pagedData.length === 0">
+            <span class="empty-text">暂无数据</span>
           </div>
         </div>
       </div>
     </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 54 条</div>
-        <select class="pagination-select">
-          <option selected>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn">2</button>
-          <button class="pagination-btn">3</button>
-          <button class="pagination-btn">4</button>
-          <button class="pagination-btn">5</button>
-          <button class="pagination-btn">6</button>
-          <button class="pagination-btn">
+          <button class="pagination-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -200,7 +113,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -209,8 +122,156 @@
 </template>
 
 <script setup>
+import { ref, reactive, computed } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  caseNo: '',
+  opType: '',
+  operator: '',
+  startDate: '',
+  endDate: ''
+})
+
+// 系统日志数据
+const tableData = ref([
+  {
+    caseNo: '000157412023102001',
+    opType: '案件完结申请',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2023-10-22 15:52:38'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '案件完结审批',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '',
+    assigneeDept: '',
+    createTime: '2026-06-01 01:15:51'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '联系客户',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-06-01 01:12:37'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '录入案件信息',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-05-31 03:56:53'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '编辑案件',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 04:52:37'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '录入案件信息',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 03:11:34'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '编辑案件',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 03:11:11'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '录入案件信息',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 03:10:42'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '编辑案件',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 03:09:30'
+  },
+  {
+    caseNo: '000157412023102001',
+    opType: '录入案件信息',
+    operator: '付世平',
+    operatorDept: '测试部门一',
+    assignee: '付世平',
+    assigneeDept: '测试部门一',
+    createTime: '2026-03-02 03:06:18'
+  }
+])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 筛选：空条件忽略，文本模糊匹配，下拉精确匹配，时间按日期前缀比较
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.caseNo && !item.caseNo.includes(searchForm.caseNo)) return false
+    if (searchForm.opType && item.opType !== searchForm.opType) return false
+    if (searchForm.operator && !item.operator.includes(searchForm.operator)) return false
+    const date = item.createTime.slice(0, 10)
+    if (searchForm.startDate && date < searchForm.startDate) return false
+    if (searchForm.endDate && date > searchForm.endDate) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.caseNo = ''
+  searchForm.opType = ''
+  searchForm.operator = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -404,6 +465,18 @@ const goBack = () => {
 
 .table-row .table-cell {
   font-weight: normal;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
 }
 
 .action-link {

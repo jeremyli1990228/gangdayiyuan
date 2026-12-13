@@ -13,31 +13,37 @@
     
     <div class="page-header">
       <h1 class="page-title">工时管理</h1>
-      <button class="btn btn-primary" style="margin-left: auto;">
+      <button class="btn btn-primary" style="margin-left: auto;" @click="handleSearch">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
           <circle cx="11" cy="11" r="8" stroke-width="2"/>
           <path d="M21 21L16.65 16.65" stroke-width="2"/>
         </svg>
         查询
       </button>
+      <button class="btn btn-warning" style="margin-left: 12px;" @click="handleReset">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
+        </svg>
+        重置
+      </button>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>社工姓名</label>
-          <input type="text" placeholder="请输入" class="form-input"/>
+          <input type="text" v-model="searchForm.workerName" placeholder="请输入" class="form-input"/>
         </div>
         <div class="form-item">
           <label>社工电话</label>
-          <input type="text" placeholder="请输入" class="form-input"/>
+          <input type="text" v-model="searchForm.workerPhone" placeholder="请输入" class="form-input"/>
         </div>
         <div class="form-item">
           <label>打卡日期</label>
           <div class="date-range">
-            <input type="text" placeholder="开始日期" class="form-input date-input"/>
+            <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input"/>
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input"/>
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input"/>
           </div>
         </div>
       </div>
@@ -56,7 +62,19 @@
           <div class="table-cell" style="width: 150px;">操作</div>
         </div>
         <div class="table-body">
-          <div class="empty-row">
+          <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+            <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+            <div class="table-cell" style="width: 120px;">{{ item.workerName }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.workerPhone }}</div>
+            <div class="table-cell" style="width: 200px;">{{ item.jobTitle }}</div>
+            <div class="table-cell" style="width: 100px;">{{ item.workHours }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.checkInTime }}</div>
+            <div class="table-cell" style="width: 180px;">{{ item.checkOutTime }}</div>
+            <div class="table-cell" style="width: 150px;">
+              <a href="#" class="action-link">查看</a>
+            </div>
+          </div>
+          <div class="empty-row" v-if="filteredData.length === 0">
             <svg class="empty-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="30" y="20" width="60" height="80" rx="4" fill="#f0f0f0" stroke="#e0e0e0" stroke-width="2"/>
               <path d="M40 35 L50 35 L50 50 L40 50 Z M70 35 L80 35 L80 65 L70 65 Z" fill="#e0e0e0"/>
@@ -68,20 +86,26 @@
       </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 0 条</div>
-        <select class="pagination-select">
-          <option>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button
+            v-for="page in totalPages"
+            :key="page"
+            class="pagination-btn"
+            :class="{ active: page === currentPage }"
+            @click="currentPage = page"
+          >{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -89,7 +113,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -98,8 +122,63 @@
 </template>
 
 <script setup>
+import { ref, computed, reactive } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  workerName: '',
+  workerPhone: '',
+  startDate: '',
+  endDate: ''
+})
+
+// 表格数据（当前暂无数据，接入数据后由 pagedData 渲染）
+const tableData = ref([])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.workerName && !item.workerName.includes(searchForm.workerName)) return false
+    if (searchForm.workerPhone && !item.workerPhone.includes(searchForm.workerPhone)) return false
+    if (searchForm.startDate && item.checkInTime.slice(0, 10) < searchForm.startDate) return false
+    if (searchForm.endDate && item.checkInTime.slice(0, 10) > searchForm.endDate) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+// 查询
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+// 重置筛选条件
+const handleReset = () => {
+  searchForm.workerName = ''
+  searchForm.workerPhone = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+// 跳转页码
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -187,6 +266,15 @@ const goBack = () => {
   color: #fff;
 }
 
+.btn-warning {
+  background-color: #faad14;
+  color: #fff;
+}
+
+.btn-warning:hover {
+  background-color: #ffc53d;
+}
+
 .search-form {
   background-color: #fff;
   padding: 16px 20px;
@@ -268,6 +356,26 @@ const goBack = () => {
 
 .table-body {
   padding: 16px;
+}
+
+.table-row {
+  display: flex;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row .table-cell {
+  font-weight: normal;
+}
+
+.action-link {
+  color: #1890ff;
+  font-size: 14px;
+  text-decoration: none;
 }
 
 .empty-row {

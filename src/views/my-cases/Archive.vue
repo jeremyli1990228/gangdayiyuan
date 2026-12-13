@@ -9,41 +9,44 @@
     </div>
     <h1 class="page-title">完结归档判定</h1>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>提交人</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.initiator" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>申请类型</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.applicationType">
             <option value="">请选择</option>
+            <option value="案件完结申请">案件完结申请</option>
           </select>
         </div>
         <div class="form-item">
           <label>申请状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.status">
             <option value="">请选择</option>
+            <option value="待审核">待审核</option>
+            <option value="已同意">已同意</option>
           </select>
         </div>
         <div class="form-item">
           <label>提交时间</label>
           <div class="date-inputs">
-            <input type="text" placeholder="开始日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary">
+          <button class="btn btn-primary" @click="handleSearch">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <circle cx="11" cy="11" r="8" stroke-width="2"/>
               <path d="M21 21L16.65 16.65" stroke-width="2"/>
             </svg>
             查询
           </button>
-          <button class="btn btn-warning">
+          <button class="btn btn-warning" @click="handleReset">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
             </svg>
@@ -67,20 +70,20 @@
         <div class="table-cell">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row">
-          <div class="table-cell" style="width: 60px;">1</div>
+        <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 140px;">
-            <span style="color:#1890ff;">000157420231022002</span>
+            <span style="color:#1890ff;">{{ item.caseNumber }}</span>
           </div>
-          <div class="table-cell" style="width: 100px;">付世平</div>
-          <div class="table-cell" style="width: 100px;">宁小刀</div>
-          <div class="table-cell" style="width: 110px;">案件完结申请</div>
+          <div class="table-cell" style="width: 100px;">{{ item.initiator }}</div>
+          <div class="table-cell" style="width: 100px;">{{ item.patientName }}</div>
+          <div class="table-cell" style="width: 110px;">{{ item.applicationType }}</div>
           <div class="table-cell" style="width: 100px;">
-            <span class="status-tag pending">待审核</span>
+            <span class="status-tag" :class="item.statusClass">{{ item.status }}</span>
           </div>
-          <div class="table-cell" style="width: 100px;"></div>
-          <div class="table-cell" style="width: 120px;">2023-10-22 14:17:15</div>
-          <div class="table-cell" style="width: 120px;"></div>
+          <div class="table-cell" style="width: 100px;">{{ item.approvalOpinion }}</div>
+          <div class="table-cell" style="width: 120px;">{{ item.submitTime }}</div>
+          <div class="table-cell" style="width: 120px;">{{ item.approvalTime }}</div>
           <div class="table-cell">
             <button class="btn-action" style="color: #1890ff; border-color: #1890ff;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;">
@@ -90,20 +93,21 @@
             </button>
           </div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 60px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 1 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
         </select>
-        <button class="page-btn" disabled>‹</button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn">›</button>
+        <button class="page-btn" :disabled="currentPage === 1" @click="currentPage--">‹</button>
+        <button class="page-btn" v-for="page in totalPages" :key="page" :class="{ active: currentPage === page }" @click="currentPage = page">{{ page }}</button>
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">›</button>
         <div class="page-jump">
-          前往 <input type="number" class="page-input" value="1"> 页
+          前往 <input type="number" class="page-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"> 页
         </div>
       </div>
     </div>
@@ -111,7 +115,73 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
+
+// 筛选条件
+const searchForm = reactive({
+  initiator: '',
+  applicationType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
+const tableData = ref([
+  {
+    caseNumber: '000157420231022002',
+    initiator: '付世平',
+    patientName: '宁小刀',
+    applicationType: '案件完结申请',
+    status: '待审核',
+    statusClass: 'pending',
+    approvalOpinion: '',
+    submitTime: '2023-10-22 14:17:15',
+    approvalTime: ''
+  }
+])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 空条件忽略；文本模糊匹配；下拉精确匹配；日期比较前 10 位
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.initiator && !String(item.initiator).includes(searchForm.initiator)) return false
+    if (searchForm.applicationType && item.applicationType !== searchForm.applicationType) return false
+    if (searchForm.status && item.status !== searchForm.status) return false
+    const submitDate = String(item.submitTime || '').slice(0, 10)
+    if (searchForm.startDate && submitDate < searchForm.startDate.slice(0, 10)) return false
+    if (searchForm.endDate && submitDate > searchForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.initiator = ''
+  searchForm.applicationType = ''
+  searchForm.status = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
+}
 </script>
 
 <style scoped>

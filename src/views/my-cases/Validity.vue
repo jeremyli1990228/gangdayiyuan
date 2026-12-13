@@ -9,29 +9,29 @@
     </div>
     <h1 class="page-title">有效性判定</h1>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>发起人</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.initiator" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>创建时间</label>
           <div class="date-inputs">
-            <input type="text" placeholder="开始日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary">
+          <button class="btn btn-primary" @click="handleSearch">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <circle cx="11" cy="11" r="8" stroke-width="2"/>
               <path d="M21 21L16.65 16.65" stroke-width="2"/>
             </svg>
             查询
           </button>
-          <button class="btn btn-warning">
+          <button class="btn btn-warning" @click="handleReset">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
             </svg>
@@ -51,7 +51,7 @@
         <div class="table-cell">操作</div>
       </div>
       <div class="table-body">
-        <div class="empty-state">
+        <div class="empty-state" v-if="filteredData.length === 0">
           <svg class="empty-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="45" r="25" fill="#f5f5f5" stroke="#e8e8e8" stroke-width="2"/>
             <path d="M60 70 L60 95 M45 85 L60 70 L75 85" fill="#f5f5f5" stroke="#e8e8e8" stroke-width="2"/>
@@ -62,16 +62,18 @@
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 0 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
-        <button class="page-btn" disabled>‹</button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn">›</button>
+        <button class="page-btn" :disabled="currentPage === 1" @click="currentPage--">‹</button>
+        <button class="page-btn" v-for="page in totalPages" :key="page" :class="{ active: currentPage === page }" @click="currentPage = page">{{ page }}</button>
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">›</button>
         <div class="page-jump">
-          前往 <input type="number" class="page-input" value="1"> 页
+          前往 <input type="number" class="page-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"> 页
         </div>
       </div>
     </div>
@@ -79,7 +81,56 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
+
+// 有效性判定列表（当前无数据，结构预留：createTime 发起时间 / initiator 发起人 / patientName 患者姓名 / patientNo 患者病号）
+const tableData = ref([])
+
+// 筛选条件
+const searchForm = reactive({
+  initiator: '',
+  startDate: '',
+  endDate: ''
+})
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 空条件忽略；文本模糊匹配；日期比较前 10 位
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.initiator && !String(item.initiator || '').includes(searchForm.initiator)) return false
+    const createDate = String(item.createTime || '').slice(0, 10)
+    if (searchForm.startDate && createDate < searchForm.startDate.slice(0, 10)) return false
+    if (searchForm.endDate && createDate > searchForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.initiator = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
+}
 </script>
 
 <style scoped>

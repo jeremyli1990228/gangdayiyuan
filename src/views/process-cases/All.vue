@@ -14,14 +14,14 @@
     <div class="page-header">
       <h1 class="page-title">所有案件</h1>
       <div class="page-header-actions">
-        <button class="btn btn-primary btn-search">
+        <button class="btn btn-primary btn-search" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
           </svg>
           查询
         </button>
-        <button class="btn btn-warning btn-reset">
+        <button class="btn btn-warning btn-reset" @click="handleReset">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
           </svg>
@@ -46,26 +46,28 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="search-form-row">
         <div class="form-item">
           <label>案件编号</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.caseNo" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>患者姓名</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.patientName" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>涉及科室</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.department">
             <option value="">请选择</option>
+            <option v-for="item in departmentOptions" :key="item" :value="item">{{ item }}</option>
           </select>
         </div>
         <div class="form-item">
           <label>案件状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.caseStatus">
             <option value="">请选择</option>
+            <option v-for="item in caseStatusOptions" :key="item" :value="item">{{ item }}</option>
           </select>
         </div>
       </div>
@@ -80,27 +82,28 @@
                 <line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/>
                 <line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/>
               </svg>
-              <input type="text" placeholder="开始日期" class="form-input date-input">
+              <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             </div>
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
         </div>
         <div class="form-item">
           <label>受理类型</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.caseType">
             <option value="">请选择</option>
+            <option v-for="item in caseTypeOptions" :key="item" :value="item">{{ item }}</option>
           </select>
         </div>
         <div class="form-item">
           <label>科室类别</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.deptCategory">
             <option value="">请选择</option>
           </select>
         </div>
         <div class="form-item">
           <label>涉及人员</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.person">
             <option value="">请选择</option>
           </select>
         </div>
@@ -134,11 +137,11 @@
         <div class="table-cell" style="width: 140px;">最后更新时间</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in tableData" :key="index">
+        <div class="table-row" v-for="(item, index) in pagedData" :key="index">
           <div class="table-cell checkbox-cell" style="width: 50px;">
             <input type="checkbox" class="checkbox">
           </div>
-          <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 160px;">
             <router-link :to="`/process-cases/detail/${item.caseNo}`" class="case-no-link" :class="item.caseNoClass">{{ item.caseNo }}</router-link>
           </div>
@@ -157,28 +160,31 @@
           <div class="table-cell" style="width: 120px;">{{ item.acceptTime }}</div>
           <div class="table-cell" style="width: 140px;">{{ item.lastUpdateTime }}</div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 60px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
-        <button class="page-btn" disabled>
+        <button class="page-btn" :disabled="currentPage === 1" @click="currentPage--">
           <svg viewBox="0 0 24 24" fill="none" stroke="#999" xmlns="http://www.w3.org/2000/svg">
             <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn">
+        <button class="page-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
           <svg viewBox="0 0 24 24" fill="none" stroke="#999" xmlns="http://www.w3.org/2000/svg">
             <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
         <div class="page-jump">
-          前往 <input type="number" class="page-input" value="1"> 页
+          前往 <input type="number" class="page-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"> 页
         </div>
       </div>
     </div>
@@ -186,7 +192,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive, computed } from 'vue'
 
 const tableData = ref([
   {
@@ -271,7 +277,74 @@ const tableData = ref([
   }
 ])
 
-const total = ref(5)
+// 筛选条件
+const searchForm = reactive({
+  caseNo: '',
+  patientName: '',
+  department: '',
+  caseStatus: '',
+  startDate: '',
+  endDate: '',
+  caseType: '',
+  deptCategory: '',
+  person: ''
+})
+
+// 下拉选项由数据去重生成
+const departmentOptions = computed(() => [...new Set(tableData.value.map(item => item.department))])
+const caseStatusOptions = computed(() => [...new Set(tableData.value.map(item => item.caseStatus))])
+const caseTypeOptions = computed(() => [...new Set(tableData.value.map(item => item.caseType))])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 空条件不参与过滤；文本模糊匹配，下拉精确匹配，日期比较前 10 位
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.caseNo && !String(item.caseNo).includes(searchForm.caseNo)) return false
+    if (searchForm.patientName && !String(item.patientName).includes(searchForm.patientName)) return false
+    if (searchForm.department && item.department !== searchForm.department) return false
+    if (searchForm.caseStatus && item.caseStatus !== searchForm.caseStatus) return false
+    if (searchForm.caseType && item.caseType !== searchForm.caseType) return false
+    // 科室类别、涉及人员暂无对应数据字段，不做过滤
+    const acceptDate = String(item.acceptTime || '').slice(0, 10)
+    if (searchForm.startDate && acceptDate < searchForm.startDate.slice(0, 10)) return false
+    if (searchForm.endDate && acceptDate > searchForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+// 当前页数据
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.caseNo = ''
+  searchForm.patientName = ''
+  searchForm.department = ''
+  searchForm.caseStatus = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  searchForm.caseType = ''
+  searchForm.deptCategory = ''
+  searchForm.person = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
+}
 </script>
 
 <style scoped>

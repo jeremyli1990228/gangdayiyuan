@@ -9,7 +9,7 @@
     </div>
     
     <!-- 筛选条件区 -->
-    <div class="filter-card">
+    <div class="filter-card" v-search-enter="applyFilters">
       <div class="filter-grid">
         <div class="filter-item">
           <label class="filter-label">时间范围</label>

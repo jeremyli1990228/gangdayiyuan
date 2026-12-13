@@ -14,7 +14,7 @@
     <div class="page-header">
       <h1 class="page-title">员工列表</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
@@ -44,16 +44,18 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>员工姓名</label>
-          <input type="text" placeholder="请输入" class="form-input"/>
+          <input type="text" v-model="searchForm.name" placeholder="请输入" class="form-input"/>
         </div>
         <div class="form-item">
           <label>部门选择</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.dept">
             <option value="">请选择</option>
+            <option value="测试部门一">测试部门一</option>
+            <option value="医疗改善部">医疗改善部</option>
           </select>
         </div>
       </div>
@@ -77,63 +79,46 @@
             <div class="table-cell" style="width: 80px;">操作</div>
           </div>
           <div class="table-body">
-            <div class="table-row">
-              <div class="table-cell" style="width: 60px;">1</div>
-              <div class="table-cell" style="width: 100px;">TEST001</div>
-              <div class="table-cell" style="width: 100px;">付世平</div>
-              <div class="table-cell" style="width: 150px;">SKURA2028@163.COM</div>
-              <div class="table-cell" style="width: 120px;">18875150647</div>
-              <div class="table-cell" style="width: 120px;"></div>
-              <div class="table-cell" style="width: 120px;">测试部门一</div>
-              <div class="table-cell" style="width: 100px;">行政</div>
-              <div class="table-cell" style="width: 80px;">在职</div>
+            <div class="table-row" v-for="(item, index) in pagedData" :key="item.empNo + index">
+              <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+              <div class="table-cell" style="width: 100px;">{{ item.empNo }}</div>
+              <div class="table-cell" style="width: 100px;">{{ item.name }}</div>
+              <div class="table-cell" style="width: 150px;">{{ item.email }}</div>
+              <div class="table-cell" style="width: 120px;">{{ item.phone }}</div>
+              <div class="table-cell" style="width: 120px;">{{ item.backupPhone }}</div>
+              <div class="table-cell" style="width: 120px;">{{ item.dept }}</div>
+              <div class="table-cell" style="width: 100px;">{{ item.position }}</div>
+              <div class="table-cell" style="width: 80px;">{{ item.status }}</div>
               <div class="table-cell" style="width: 100px;">
-                <span class="role-tag">PRO员工</span>
-                <span class="role-tag">管理员</span>
-                <span class="role-tag">PRO管理员</span>
+                <span class="role-tag" v-for="role in item.roles" :key="role">{{ role }}</span>
               </div>
-              <div class="table-cell" style="width: 120px;">测试服务组</div>
+              <div class="table-cell" style="width: 120px;">{{ item.group }}</div>
               <div class="table-cell" style="width: 80px;">
                 <a href="#" class="action-link">编辑</a>
               </div>
             </div>
-            <div class="table-row">
-              <div class="table-cell" style="width: 60px;">2</div>
-              <div class="table-cell" style="width: 100px;">TEST002</div>
-              <div class="table-cell" style="width: 100px;">王小明</div>
-              <div class="table-cell" style="width: 150px;">123.qq.com</div>
-              <div class="table-cell" style="width: 120px;">18875263245</div>
-              <div class="table-cell" style="width: 120px;"></div>
-              <div class="table-cell" style="width: 120px;">医疗改善部</div>
-              <div class="table-cell" style="width: 100px;">行政</div>
-              <div class="table-cell" style="width: 80px;">在职</div>
-              <div class="table-cell" style="width: 100px;">
-                <span class="role-tag">科室主任</span>
-              </div>
-              <div class="table-cell" style="width: 120px;">医疗关系组</div>
-              <div class="table-cell" style="width: 80px;">
-                <a href="#" class="action-link">编辑</a>
-              </div>
+            <div class="empty-state" v-if="pagedData.length === 0">
+              <span class="empty-text">暂无数据</span>
             </div>
           </div>
         </div>
       </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 2 条</div>
-        <select class="pagination-select">
-          <option>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" v-for="page in totalPages" :key="page" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -141,7 +126,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -230,10 +215,78 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
 
 const goBack = () => {
   window.history.back()
+}
+
+const searchForm = reactive({
+  name: '',
+  dept: ''
+})
+
+const tableData = ref([
+  {
+    empNo: 'TEST001',
+    name: '付世平',
+    email: 'SKURA2028@163.COM',
+    phone: '18875150647',
+    backupPhone: '',
+    dept: '测试部门一',
+    position: '行政',
+    status: '在职',
+    roles: ['PRO员工', '管理员', 'PRO管理员'],
+    group: '测试服务组'
+  },
+  {
+    empNo: 'TEST002',
+    name: '王小明',
+    email: '123.qq.com',
+    phone: '18875263245',
+    backupPhone: '',
+    dept: '医疗改善部',
+    position: '行政',
+    status: '在职',
+    roles: ['科室主任'],
+    group: '医疗关系组'
+  }
+])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 筛选：空条件忽略，文本模糊匹配，下拉精确匹配
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.name && !item.name.includes(searchForm.name)) return false
+    if (searchForm.dept && item.dept !== searchForm.dept) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.name = ''
+  searchForm.dept = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 
 const showSyncModal = ref(false)
@@ -496,6 +549,18 @@ const startSync = () => {
 
 .table-row .table-cell {
   font-weight: normal;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
 }
 
 .role-tag {

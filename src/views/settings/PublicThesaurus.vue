@@ -14,12 +14,18 @@
     <div class="page-header">
       <h1 class="page-title">公共词库</h1>
       <div class="header-actions">
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
           </svg>
           查询
+        </button>
+        <button class="btn btn-warning" @click="handleReset">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
+          </svg>
+          重置
         </button>
         <button class="btn btn-primary">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
@@ -30,12 +36,13 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>常用语标签</label>
-          <select class="form-select" style="width: 220px;">
+          <select class="form-select" style="width: 220px;" v-model="searchForm.tag">
             <option value="">请选择</option>
+            <option v-for="tag in tagOptions" :key="tag" :value="tag">{{ tag }}</option>
           </select>
         </div>
       </div>
@@ -52,35 +59,42 @@
           <div class="table-cell" style="width: 100px;">操作</div>
         </div>
         <div class="table-body">
-          <div class="table-row">
-            <div class="table-cell" style="width: 80px;">1</div>
-            <div class="table-cell" style="width: 150px;">诉求</div>
-            <div class="table-cell" style="width: 400px;">请求改善</div>
-            <div class="table-cell" style="width: 200px;">2023-10-22 12:15:45</div>
+          <div class="table-row" v-for="(item, index) in pagedData" :key="index">
+            <div class="table-cell" style="width: 80px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
+            <div class="table-cell" style="width: 150px;">{{ item.tag }}</div>
+            <div class="table-cell" style="width: 400px;">{{ item.content }}</div>
+            <div class="table-cell" style="width: 200px;">{{ item.updateTime }}</div>
             <div class="table-cell" style="width: 100px;">
               <a href="#" class="action-link edit">编辑</a>
               <a href="#" class="action-link delete">删除</a>
             </div>
           </div>
+          <div class="empty-row" v-if="filteredData.length === 0">暂无数据</div>
         </div>
       </div>
     </div>
       
       <div class="pagination">
-        <div class="pagination-info">共 1 条</div>
-        <select class="pagination-select">
-          <option>10条/页</option>
-          <option>20条/页</option>
-          <option>50条/页</option>
+        <div class="pagination-info">共 {{ filteredData.length }} 条</div>
+        <select class="pagination-select" v-model.number="pageSize">
+          <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
         <div class="pagination-buttons">
-          <button class="pagination-btn" disabled>
+          <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="15 18 9 12 15 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
-          <button class="pagination-btn active">1</button>
-          <button class="pagination-btn" disabled>
+          <button
+            v-for="page in totalPages"
+            :key="page"
+            class="pagination-btn"
+            :class="{ active: page === currentPage }"
+            @click="currentPage = page"
+          >{{ page }}</button>
+          <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -88,7 +102,7 @@
         </div>
         <div class="pagination-jump">
           前往
-          <input type="text" class="jump-input" value="1"/>
+          <input type="text" class="jump-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"/>
           页
         </div>
       </div>
@@ -97,8 +111,59 @@
 </template>
 
 <script setup>
+import { ref, computed, reactive } from 'vue'
+
 const goBack = () => {
   window.history.back()
+}
+
+// 筛选条件
+const searchForm = reactive({
+  tag: ''
+})
+
+// 词库列表数据
+const tableData = ref([
+  { tag: '诉求', content: '请求改善', updateTime: '2023-10-22 12:15:45' }
+])
+
+// 标签下拉选项（取列表中已有标签）
+const tagOptions = computed(() => [...new Set(tableData.value.map(item => item.tag))])
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.tag && item.tag !== searchForm.tag) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+// 查询
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+// 重置筛选条件
+const handleReset = () => {
+  searchForm.tag = ''
+  currentPage.value = 1
+}
+
+// 跳转页码
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
 }
 </script>
 
@@ -192,6 +257,15 @@ const goBack = () => {
   color: #fff;
 }
 
+.btn-warning {
+  background-color: #faad14;
+  color: #fff;
+}
+
+.btn-warning:hover {
+  background-color: #ffc53d;
+}
+
 .search-form {
   background-color: #fff;
   padding: 16px 20px;
@@ -275,6 +349,13 @@ const goBack = () => {
 
 .table-row .table-cell {
   font-weight: normal;
+}
+
+.empty-row {
+  padding: 40px 0;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
 }
 
 .action-link {

@@ -9,25 +9,25 @@
     </div>
     <h1 class="page-title">我移交的</h1>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
           <label>移交时间</label>
           <div class="date-inputs">
-            <input type="text" placeholder="开始日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary">
+          <button class="btn btn-primary" @click="handleSearch">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <circle cx="11" cy="11" r="8" stroke-width="2"/>
               <path d="M21 21L16.65 16.65" stroke-width="2"/>
             </svg>
             查询
           </button>
-          <button class="btn btn-warning">
+          <button class="btn btn-warning" @click="handleReset">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
             </svg>
@@ -49,7 +49,7 @@
         <div class="table-cell" style="width: 140px;">移交时间</div>
       </div>
       <div class="table-body">
-        <div class="empty-state">
+        <div class="empty-state" v-if="filteredData.length === 0">
           <svg class="empty-icon" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="45" r="25" fill="#f5f5f5" stroke="#e8e8e8" stroke-width="2"/>
             <path d="M60 70L60 95M45 85L60 70L75 85" fill="#f5f5f5" stroke="#e8e8e8" stroke-width="2"/>
@@ -60,16 +60,18 @@
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 0 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
+          <option value="20">20条/页</option>
+          <option value="50">50条/页</option>
         </select>
-        <button class="page-btn" disabled>‹</button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn">›</button>
+        <button class="page-btn" :disabled="currentPage === 1" @click="currentPage--">‹</button>
+        <button class="page-btn" v-for="page in totalPages" :key="page" :class="{ active: currentPage === page }" @click="currentPage = page">{{ page }}</button>
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">›</button>
         <div class="page-jump">
-          前往 <input type="number" class="page-input" value="1"> 页
+          前往 <input type="number" class="page-input" v-model.number="jumpPage" @keyup.enter="jumpToPage"> 页
         </div>
       </div>
     </div>
@@ -77,7 +79,53 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
+
+// 我移交的列表（当前无数据，结构预留：transferTime 移交时间等列字段）
+const tableData = ref([])
+
+// 筛选条件
+const searchForm = reactive({
+  startDate: '',
+  endDate: ''
+})
+
+const currentPage = ref(1)
+const pageSize = ref(10)
+const jumpPage = ref(1)
+
+// 空条件忽略；日期比较前 10 位
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    const transferDate = String(item.transferTime || '').slice(0, 10)
+    if (searchForm.startDate && transferDate < searchForm.startDate.slice(0, 10)) return false
+    if (searchForm.endDate && transferDate > searchForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
+
+const jumpToPage = () => {
+  if (jumpPage.value >= 1 && jumpPage.value <= totalPages.value) {
+    currentPage.value = jumpPage.value
+  }
+}
 </script>
 
 <style scoped>

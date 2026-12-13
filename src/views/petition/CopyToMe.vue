@@ -14,14 +14,14 @@
     <div class="page-header">
       <h1 class="page-title">{{ pageTitle }}</h1>
       <div class="page-header-actions">
-        <button class="btn btn-primary btn-search">
+        <button class="btn btn-primary btn-search" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2"/>
           </svg>
           查询
         </button>
-        <button class="btn btn-warning btn-reset">
+        <button class="btn btn-warning btn-reset" @click="handleReset">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path d="M3 12H21M3 6H21M3 18H15" stroke-width="2"/>
           </svg>
@@ -30,28 +30,28 @@
       </div>
     </div>
     
-    <div class="search-form">
+    <div class="search-form" v-search-enter="handleSearch">
       <div class="search-form-row">
         <div class="form-item">
           <label>工单编号</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.caseNo" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>反馈人</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.feedbackName" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>涉及科室</label>
-          <input type="text" placeholder="请输入" class="form-input">
+          <input type="text" v-model="searchForm.department" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>工单状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.status">
             <option value="">请选择</option>
-            <option value="pending">待处理</option>
-            <option value="processing">处理中</option>
-            <option value="resolved">已解决</option>
-            <option value="closed">已归档</option>
+            <option value="待处理">待处理</option>
+            <option value="处理中">处理中</option>
+            <option value="已解决">已解决</option>
+            <option value="已归档">已归档</option>
           </select>
         </div>
       </div>
@@ -66,28 +66,28 @@
                 <line x1="8" y1="2" x2="8" y2="6" stroke-width="2"/>
                 <line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/>
               </svg>
-              <input type="text" placeholder="开始日期" class="form-input date-input">
+              <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             </div>
             <span class="date-separator">至</span>
-            <input type="text" placeholder="结束日期" class="form-input date-input">
+            <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
         </div>
         <div class="form-item">
           <label>工单分类</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.category">
             <option value="">请选择</option>
-            <option value="first">首件</option>
-            <option value="repeat">重复件</option>
+            <option value="首件">首件</option>
+            <option value="重复件">重复件</option>
           </select>
         </div>
         <div class="form-item">
           <label>紧急程度</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.urgency">
             <option value="">请选择</option>
-            <option value="normal">常态</option>
-            <option value="attention">关注</option>
-            <option value="urgent">加急</option>
-            <option value="public_opinion">舆情提醒</option>
+            <option value="常态">常态</option>
+            <option value="关注">关注</option>
+            <option value="加急">加急</option>
+            <option value="舆情提醒">舆情提醒</option>
           </select>
         </div>
         <div class="form-item expand-btn">
@@ -119,11 +119,11 @@
         <div class="table-cell" style="width: 140px;">最后更新时间</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in tableData" :key="index">
+        <div class="table-row" v-for="(item, index) in pagedData" :key="index">
           <div class="table-cell checkbox-cell" style="width: 50px;">
             <input type="checkbox" class="checkbox" v-model="selectedIds" :value="item.id">
           </div>
-          <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 160px;">
             <router-link :to="`/petition/detail/${item.id}`" class="case-no-link" :class="item.caseNoClass">{{ item.caseNo }}</router-link>
           </div>
@@ -141,13 +141,16 @@
           <div class="table-cell" style="width: 120px;">{{ item.signDate }}</div>
           <div class="table-cell" style="width: 140px;">{{ item.lastUpdateTime }}</div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0">
+          <span>暂无数据</span>
+        </div>
       </div>
     </div>
     
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条</div>
       <div class="pagination-right">
-        <select class="page-size-select">
+        <select class="page-size-select" v-model.number="pageSize">
           <option value="10">10条/页</option>
           <option value="20">20条/页</option>
           <option value="50">50条/页</option>
@@ -158,7 +161,7 @@
           </svg>
         </button>
         <button v-for="page in totalPages" :key="page" class="page-btn" :class="{ active: page === currentPage }" @click="currentPage = page">{{ page }}</button>
-        <button class="page-btn" :disabled="currentPage === totalPages" @click="currentPage++">
+        <button class="page-btn" :disabled="currentPage >= totalPages" @click="currentPage++">
           <svg viewBox="0 0 24 24" fill="none" stroke="#999">
             <polyline points="9 18 15 12 9 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -172,12 +175,24 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 
 const pageTitle = '抄送我的'
 const selectedIds = ref([])
 const currentPage = ref(1)
 const pageSize = ref(10)
+
+// 筛选条件
+const searchForm = reactive({
+  caseNo: '',
+  feedbackName: '',
+  department: '',
+  status: '',
+  category: '',
+  urgency: '',
+  startDate: '',
+  endDate: ''
+})
 
 const tableData = ref([
   {
@@ -230,8 +245,47 @@ const tableData = ref([
   }
 ])
 
-const total = ref(tableData.value.length)
-const totalPages = computed(() => Math.ceil(total.value / pageSize.value))
+// 筛选后的数据
+const filteredData = computed(() => {
+  return tableData.value.filter(item => {
+    if (searchForm.caseNo && !item.caseNo.includes(searchForm.caseNo)) return false
+    if (searchForm.feedbackName && !item.feedbackName.includes(searchForm.feedbackName)) return false
+    if (searchForm.department && !item.department.includes(searchForm.department)) return false
+    if (searchForm.status && item.status !== searchForm.status) return false
+    if (searchForm.category && item.category !== searchForm.category) return false
+    if (searchForm.urgency && item.urgency !== searchForm.urgency) return false
+    const signDate = (item.signDate || '').slice(0, 10)
+    if (searchForm.startDate && signDate < searchForm.startDate) return false
+    if (searchForm.endDate && signDate > searchForm.endDate) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+// 当前页数据
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+// 查询：回到第 1 页
+const handleSearch = () => {
+  currentPage.value = 1
+}
+
+// 重置筛选条件
+const handleReset = () => {
+  searchForm.caseNo = ''
+  searchForm.feedbackName = ''
+  searchForm.department = ''
+  searchForm.status = ''
+  searchForm.category = ''
+  searchForm.urgency = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  currentPage.value = 1
+}
 
 const toggleSelectAll = (e) => {
   if (e.target.checked) {
@@ -313,4 +367,10 @@ const toggleSelectAll = (e) => {
 .page-jump { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #666; }
 .page-input { width: 60px; height: 32px; padding: 0 8px; border: 1px solid #d9d9d9; border-radius: 4px; font-size: 14px; text-align: center; outline: none; }
 .page-input:focus { border-color: #1890ff; }
+.table-empty {
+  padding: 60px 0;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+}
 </style>
