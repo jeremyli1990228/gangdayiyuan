@@ -5,7 +5,7 @@
  * 中文输入法保护：选词/上屏阶段的回车不触发查询
  */
 const EDITABLE_TAGS = ['INPUT', 'SELECT']
-// 上屏后紧跟回车的忽略窗口：Safari 等内核 compositionend 先于 keydown，且此时 isComposing 已为 false
+// 上屏后紧跟回车的忽略窗口：部分输入法 compositionend 先于 keydown，且此时 isComposing 已为 false
 const COMPOSITION_GUARD_MS = 120
 
 export default {
