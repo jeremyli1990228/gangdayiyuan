@@ -19,39 +19,39 @@
     </div>
 
     <!-- 筛选栏 -->
-    <div class="filter-bar">
+    <div class="filter-bar" v-search-enter="handleSearch">
       <div class="filter-row">
         <div class="filter-item">
           <label class="filter-label">问题分类</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.category">
             <option value="">全部</option>
-            <option value="1">服务态度</option>
-            <option value="2">医疗质量</option>
-            <option value="3">就医流程</option>
-            <option value="4">环境卫生</option>
-            <option value="5">其他</option>
+            <option value="服务态度">服务态度</option>
+            <option value="医疗质量">医疗质量</option>
+            <option value="就医流程">就医流程</option>
+            <option value="环境卫生">环境卫生</option>
+            <option value="其他">其他</option>
           </select>
         </div>
         <div class="filter-item">
           <label class="filter-label">关键词</label>
-          <input type="text" class="form-input" placeholder="请输入关键词搜索">
+          <input type="text" class="form-input" v-model="searchForm.keyword" placeholder="请输入关键词搜索">
         </div>
         <div class="filter-item">
           <label class="filter-label">状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.status">
             <option value="">全部</option>
             <option value="1">启用</option>
             <option value="0">禁用</option>
           </select>
         </div>
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2" stroke-linecap="round"/>
           </svg>
           搜索
         </button>
-        <button class="btn btn-secondary">重置</button>
+        <button class="btn btn-secondary" @click="handleReset">重置</button>
       </div>
     </div>
 
@@ -94,8 +94,8 @@
         <div class="table-cell" style="width: 180px;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in faqList" :key="item.id">
-          <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
+        <div class="table-row" v-for="(item, index) in pagedData" :key="item.id">
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 120px;">{{ item.category }}</div>
           <div class="table-cell" style="width: 250px;">{{ item.title }}</div>
           <div class="table-cell" style="flex: 1;">
@@ -116,16 +116,17 @@
             <a href="#" class="action-link delete" @click.prevent="deleteFaq(item)">删除</a>
           </div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 60px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
 
     <!-- 分页 -->
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条记录</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
       <div class="pagination-controls">
-        <button class="pagination-btn" :disabled="currentPage === 1">上一页</button>
+        <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
         <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="pagination-btn" :disabled="currentPage === totalPages">下一页</button>
+        <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">下一页</button>
       </div>
     </div>
 
@@ -181,13 +182,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
 
 const showAddDrawer = ref(false)
 const isEdit = ref(false)
 const currentPage = ref(1)
-const totalPages = ref(3)
-const total = ref(25)
+const pageSize = ref(10)
 
 const formData = ref({
   category: '',
@@ -204,6 +204,54 @@ const faqList = ref([
   { id: 4, category: '环境卫生', title: '病房环境问题如何反映？', content: '如发现病房环境问题（如卫生不达标、设施损坏等），可向护士站或后勤部门反映...', sort: 4, status: true, createTime: '2026-05-12 14:10:00' },
   { id: 5, category: '其他', title: '医院停车难怎么解决？', content: '医院停车场资源有限，建议：1. 乘坐公共交通 2. 错峰就诊 3. 使用周边社会停车场...', sort: 5, status: false, createTime: '2026-05-11 11:30:00' }
 ])
+
+// 筛选条件（输入态）
+const searchForm = reactive({
+  category: '',
+  keyword: '',
+  status: ''
+})
+
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  category: '',
+  keyword: '',
+  status: ''
+})
+
+// 空条件忽略；关键词模糊匹配标题与内容；分类、状态精确匹配
+const filteredData = computed(() => {
+  return faqList.value.filter(item => {
+    if (appliedForm.category && item.category !== appliedForm.category) return false
+    if (appliedForm.keyword) {
+      const keyword = appliedForm.keyword
+      if (!String(item.title || '').includes(keyword) && !String(item.content || '').includes(keyword)) return false
+    }
+    // 状态的筛选项为字符串 '1'/'0'，数据为布尔值，统一转成字符串后全等比较
+    if (appliedForm.status && String(item.status ? '1' : '0') !== appliedForm.status) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.category = ''
+  searchForm.keyword = ''
+  searchForm.status = ''
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
 
 const editFaq = (item) => {
   isEdit.value = true

@@ -30,28 +30,28 @@
     </div>
 
     <!-- 筛选栏 -->
-    <div class="filter-bar">
+    <div class="filter-bar" v-search-enter="handleSearch">
       <div class="filter-row">
         <div class="filter-item">
           <label class="filter-label">分类</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.category">
             <option value="">全部</option>
-            <option value="complaint">投诉</option>
-            <option value="suggestion">建议</option>
-            <option value="consult">咨询</option>
+            <option value="投诉">投诉</option>
+            <option value="建议">建议</option>
+            <option value="咨询">咨询</option>
           </select>
         </div>
         <div class="filter-item">
           <label class="filter-label">时间范围</label>
-          <input type="date" class="form-input" style="width: 140px;">
+          <input type="date" class="form-input" v-model="searchForm.startDate" style="width: 140px;">
           <span style="margin: 0 8px; color: #999;">至</span>
-          <input type="date" class="form-input" style="width: 140px;">
+          <input type="date" class="form-input" v-model="searchForm.endDate" style="width: 140px;">
         </div>
         <div class="filter-item">
           <label class="filter-label">关键词</label>
-          <input type="text" class="form-input" placeholder="请输入关键词">
+          <input type="text" class="form-input" v-model="searchForm.keyword" placeholder="请输入关键词">
         </div>
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2" stroke-linecap="round"/>
@@ -63,7 +63,7 @@
 
     <!-- 待处理列表 -->
     <div class="feedback-list" v-if="activeTab === 'pending'">
-      <div class="feedback-card" v-for="item in pendingList" :key="item.id">
+      <div class="feedback-card" v-for="item in pagedData" :key="item.id">
         <div class="card-header">
           <div class="card-info">
             <span class="feedback-type">{{ item.category }}</span>
@@ -101,7 +101,7 @@
           </button>
         </div>
       </div>
-      <div class="empty-state" v-if="pendingList.length === 0">
+      <div class="empty-state" v-if="filteredData.length === 0">
         <svg viewBox="0 0 24 24" fill="none" stroke="#d9d9d9">
           <path d="M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M14 2V8H20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -112,7 +112,7 @@
 
     <!-- 已处理列表 -->
     <div class="feedback-list" v-if="activeTab === 'processed'">
-      <div class="feedback-card" v-for="item in processedList" :key="item.id">
+      <div class="feedback-card" v-for="item in pagedData" :key="item.id">
         <div class="card-header">
           <div class="card-info">
             <span class="feedback-type">{{ item.category }}</span>
@@ -144,15 +144,22 @@
           </button>
         </div>
       </div>
+      <div class="empty-state" v-if="filteredData.length === 0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d9d9d9">
+          <path d="M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 2V8H20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <p>暂无已处理的反馈</p>
+      </div>
     </div>
 
     <!-- 分页 -->
     <div class="pagination">
       <div class="pagination-info">共 {{ total }} 条记录</div>
       <div class="pagination-controls">
-        <button class="pagination-btn" :disabled="currentPage === 1">上一页</button>
+        <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
         <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="pagination-btn" :disabled="currentPage === totalPages">下一页</button>
+        <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">下一页</button>
       </div>
     </div>
 
@@ -263,14 +270,14 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import { useHandleResultTemplates } from '../../composables/useHandleResultTemplates'
 
 const activeTab = ref('pending')
 const showHandleDrawer = ref(false)
 const showDetailDrawer = ref(false)
 const currentPage = ref(1)
-const totalPages = ref(2)
+const pageSize = ref(10)
 
 const currentFeedback = ref({})
 const handleForm = ref({
@@ -311,8 +318,53 @@ const processedList = ref([
   { id: 5, submitterName: '钱七', phone: '13800138005', category: '投诉', feedbackType: '环境卫生', submitTime: '2026-05-20 15:45:00', description: '住院部3楼卫生间卫生状况较差，希望加强清洁频率。', handleResult: '已通知后勤部门加强清洁，并增加清洁频次。', handleTime: '2026-05-22 10:00:00' }
 ])
 
+// 筛选条件（输入态）
+const searchForm = reactive({
+  category: '',
+  startDate: '',
+  endDate: '',
+  keyword: ''
+})
+
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  category: '',
+  startDate: '',
+  endDate: '',
+  keyword: ''
+})
+
+// 空条件忽略；分类精确匹配；关键词模糊匹配反馈类型与问题描述；时间按前 10 位比较
+// 数据按当前 tab 切换（待处理 / 已处理），只过滤当前 tab 的列表
+const filteredData = computed(() => {
+  const source = activeTab.value === 'pending' ? pendingList.value : processedList.value
+  return source.filter(item => {
+    if (appliedForm.category && item.category !== appliedForm.category) return false
+    if (appliedForm.keyword) {
+      const keyword = appliedForm.keyword
+      if (!String(item.feedbackType || '').includes(keyword) && !String(item.description || '').includes(keyword)) return false
+    }
+    const submitDate = String(item.submitTime || '').slice(0, 10)
+    if (appliedForm.startDate && submitDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && submitDate > appliedForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
 const pendingCount = computed(() => pendingList.value.length)
-const total = computed(() => activeTab.value === 'pending' ? pendingList.value.length : processedList.value.length)
+const total = computed(() => filteredData.value.length)
+
+const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
 
 const handleFeedback = (item) => {
   currentFeedback.value = { ...item }

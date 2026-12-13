@@ -19,33 +19,33 @@
     </div>
 
     <!-- 筛选栏 -->
-    <div class="filter-bar">
+    <div class="filter-bar" v-search-enter="handleSearch">
       <div class="filter-row">
         <div class="filter-item">
           <label class="filter-label">提交人姓名</label>
-          <input type="text" class="form-input" placeholder="请输入姓名">
+          <input type="text" class="form-input" v-model="searchForm.submitterName" placeholder="请输入姓名">
         </div>
         <div class="filter-item">
           <label class="filter-label">分类</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.category">
             <option value="">全部</option>
-            <option value="complaint">投诉</option>
-            <option value="suggestion">建议</option>
-            <option value="consult">咨询</option>
+            <option value="投诉">投诉</option>
+            <option value="建议">建议</option>
+            <option value="咨询">咨询</option>
           </select>
         </div>
         <div class="filter-item">
           <label class="filter-label">反馈类型</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.feedbackType">
             <option value="">全部</option>
-            <option value="1">服务态度</option>
-            <option value="2">医疗质量</option>
-            <option value="3">就医流程</option>
+            <option value="服务态度">服务态度</option>
+            <option value="医疗质量">医疗质量</option>
+            <option value="就医流程">就医流程</option>
           </select>
         </div>
         <div class="filter-item">
           <label class="filter-label">状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.status">
             <option value="">全部</option>
             <option value="0">待处理</option>
             <option value="1">处理中</option>
@@ -57,18 +57,18 @@
       <div class="filter-row" style="margin-top: 12px;">
         <div class="filter-item">
           <label class="filter-label">提交时间</label>
-          <input type="date" class="form-input" style="width: 140px;">
+          <input type="date" class="form-input" v-model="searchForm.startDate" style="width: 140px;">
           <span style="margin: 0 8px; color: #999;">至</span>
-          <input type="date" class="form-input" style="width: 140px;">
+          <input type="date" class="form-input" v-model="searchForm.endDate" style="width: 140px;">
         </div>
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2" stroke-linecap="round"/>
           </svg>
           搜索
         </button>
-        <button class="btn btn-secondary">重置</button>
+        <button class="btn btn-secondary" @click="handleReset">重置</button>
       </div>
     </div>
 
@@ -110,11 +110,11 @@
         <div class="table-cell" style="width: 180px;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in feedbackList" :key="item.id">
+        <div class="table-row" v-for="(item, index) in pagedData" :key="item.id">
           <div class="table-cell" style="width: 60px;">
             <input type="checkbox" class="checkbox">
           </div>
-          <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 100px;">{{ item.submitterName }}</div>
           <div class="table-cell" style="width: 80px;">{{ item.category }}</div>
           <div class="table-cell" style="width: 100px;">{{ item.feedbackType }}</div>
@@ -140,16 +140,17 @@
             <a href="#" class="action-link" @click.prevent="replyFeedback(item)" v-if="item.status === 2">回复</a>
           </div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 60px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
 
     <!-- 分页 -->
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条记录</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
       <div class="pagination-controls">
-        <button class="pagination-btn" :disabled="currentPage === 1">上一页</button>
+        <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
         <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="pagination-btn" :disabled="currentPage === totalPages">下一页</button>
+        <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">下一页</button>
       </div>
     </div>
 
@@ -279,14 +280,13 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import { useHandleResultTemplates } from '../../composables/useHandleResultTemplates'
 
 const showDetailDrawer = ref(false)
 const showHandleDrawer = ref(false)
 const currentPage = ref(1)
-const totalPages = ref(5)
-const total = ref(48)
+const pageSize = ref(10)
 
 const currentFeedback = ref({})
 const handleForm = ref({
@@ -323,6 +323,64 @@ const feedbackList = ref([
   { id: 4, submitterName: '赵六', phone: '13800138004', category: '咨询', feedbackType: '其他', submitTime: '2026-05-25 11:30:00', description: '请问周末是否可以做体检？需要提前预约吗？', status: 3, endTime: '2026-05-26 09:00:00', rating: 5, ratingContent: '回复很及时，解答很详细，非常满意！', handleResult: '周末可以进行体检，建议提前一周预约。' },
   { id: 5, submitterName: '钱七', phone: '13800138005', category: '投诉', feedbackType: '环境卫生', submitTime: '2026-05-20 15:45:00', description: '住院部3楼卫生间卫生状况较差，希望加强清洁频率。', status: 3, endTime: '2026-05-22 10:00:00', rating: 4, ratingContent: '处理及时，后续有改善', handleResult: '已通知后勤部门加强清洁，并增加清洁频次。' }
 ])
+
+// 筛选条件（输入态）
+const searchForm = reactive({
+  submitterName: '',
+  category: '',
+  feedbackType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  submitterName: '',
+  category: '',
+  feedbackType: '',
+  status: '',
+  startDate: '',
+  endDate: ''
+})
+
+// 空条件忽略；文本模糊匹配；下拉精确匹配；日期比较前 10 位
+const filteredData = computed(() => {
+  return feedbackList.value.filter(item => {
+    if (appliedForm.submitterName && !String(item.submitterName).includes(appliedForm.submitterName)) return false
+    if (appliedForm.category && item.category !== appliedForm.category) return false
+    if (appliedForm.feedbackType && item.feedbackType !== appliedForm.feedbackType) return false
+    // 状态的筛选项为字符串 '0'~'3'，数据为数字，转成字符串后全等比较
+    if (appliedForm.status && String(item.status) !== appliedForm.status) return false
+    const submitDate = String(item.submitTime || '').slice(0, 10)
+    if (appliedForm.startDate && submitDate < appliedForm.startDate.slice(0, 10)) return false
+    if (appliedForm.endDate && submitDate > appliedForm.endDate.slice(0, 10)) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.submitterName = ''
+  searchForm.category = ''
+  searchForm.feedbackType = ''
+  searchForm.status = ''
+  searchForm.startDate = ''
+  searchForm.endDate = ''
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
 
 const getStatusClass = (status) => {
   const classes = ['pending', 'processing', 'resolved', 'rated']

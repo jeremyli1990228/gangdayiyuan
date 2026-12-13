@@ -189,15 +189,18 @@ const roles = ref([
 
 // ============ 搜索与分页 ============
 const searchKeyword = ref('')
+// 已生效条件，点击查询/回车后才同步
+const appliedKeyword = ref('')
 const currentPage = ref(1)
 const pageSize = ref(10)
 
 const filteredRoles = computed(() => {
-  if (!searchKeyword.value) return roles.value
-  return roles.value.filter(r => r.name.includes(searchKeyword.value))
+  if (!appliedKeyword.value) return roles.value
+  return roles.value.filter(r => r.name.includes(appliedKeyword.value))
 })
 
 const handleSearch = () => {
+  appliedKeyword.value = searchKeyword.value
   currentPage.value = 1
 }
 

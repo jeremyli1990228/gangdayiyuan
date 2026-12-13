@@ -19,28 +19,28 @@
     </div>
 
     <!-- 筛选栏 -->
-    <div class="filter-bar">
+    <div class="filter-bar" v-search-enter="handleSearch">
       <div class="filter-row">
         <div class="filter-item">
           <label class="filter-label">类型名称</label>
-          <input type="text" class="form-input" placeholder="请输入类型名称">
+          <input type="text" class="form-input" v-model="searchForm.typeName" placeholder="请输入类型名称">
         </div>
         <div class="filter-item">
           <label class="filter-label">状态</label>
-          <select class="form-select">
+          <select class="form-select" v-model="searchForm.status">
             <option value="">全部</option>
             <option value="1">启用</option>
             <option value="0">禁用</option>
           </select>
         </div>
-        <button class="btn btn-primary">
+        <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2" stroke-linecap="round"/>
           </svg>
           搜索
         </button>
-        <button class="btn btn-secondary">重置</button>
+        <button class="btn btn-secondary" @click="handleReset">重置</button>
       </div>
     </div>
 
@@ -66,8 +66,8 @@
         <div class="table-cell" style="width: 180px;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in typeList" :key="item.id">
-          <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
+        <div class="table-row" v-for="(item, index) in pagedData" :key="item.id">
+          <div class="table-cell" style="width: 60px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 200px;">{{ item.name }}</div>
           <div class="table-cell" style="width: 250px;">
             <div class="admin-tags">
@@ -89,16 +89,17 @@
             <a href="#" class="action-link delete" @click.prevent="deleteType(item)">删除</a>
           </div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 60px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
 
     <!-- 分页 -->
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条记录</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
       <div class="pagination-controls">
-        <button class="pagination-btn" :disabled="currentPage === 1">上一页</button>
+        <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
         <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="pagination-btn" :disabled="currentPage === totalPages">下一页</button>
+        <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">下一页</button>
       </div>
     </div>
 
@@ -153,13 +154,12 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, reactive } from 'vue'
 
 const showAddDrawer = ref(false)
 const isEdit = ref(false)
 const currentPage = ref(1)
-const totalPages = ref(2)
-const total = ref(8)
+const pageSize = ref(10)
 
 const formData = ref({
   name: '',
@@ -178,6 +178,47 @@ const typeList = ref([
   { id: 5, name: '收费问题', admins: ['张三', '李四'], status: true, description: '涉及医疗收费、退费等方面的投诉', createTime: '2026-05-01 10:20:00' },
   { id: 6, name: '医德医风', admins: ['王五'], status: false, description: '涉及医务人员职业道德方面的投诉', createTime: '2026-05-01 10:25:00' }
 ])
+
+// 筛选条件（输入态）
+const searchForm = reactive({
+  typeName: '',
+  status: ''
+})
+
+// 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
+const appliedForm = reactive({
+  typeName: '',
+  status: ''
+})
+
+// 空条件忽略；文本模糊匹配；下拉精确匹配
+const filteredData = computed(() => {
+  return typeList.value.filter(item => {
+    if (appliedForm.typeName && !String(item.name).includes(appliedForm.typeName)) return false
+    // 状态的筛选项为字符串 '1'/'0'，数据为布尔值，统一转成字符串后全等比较
+    if (appliedForm.status && String(item.status ? '1' : '0') !== appliedForm.status) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
+
+const handleSearch = () => {
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
+
+const handleReset = () => {
+  searchForm.typeName = ''
+  searchForm.status = ''
+  Object.assign(appliedForm, searchForm)
+  currentPage.value = 1
+}
 
 const editType = (item) => {
   isEdit.value = true

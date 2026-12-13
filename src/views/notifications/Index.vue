@@ -51,7 +51,7 @@
                 <circle cx="11" cy="11" r="8" stroke-width="2"/>
                 <path d="M21 21l-4.35-4.35" stroke-width="2" stroke-linecap="round"/>
               </svg>
-              <input type="text" placeholder="搜索消息..." />
+              <input type="text" placeholder="搜索消息..." v-model="searchQuery" />
             </div>
             <button class="btn-icon" title="设置">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -165,6 +165,7 @@ import { ref, computed } from 'vue'
 
 const activeMenu = ref('all')
 const activeTab = ref('all')
+const searchQuery = ref('')
 const showDetail = ref(false)
 const currentMessage = ref({})
 
@@ -283,6 +284,15 @@ const filteredMessages = computed(() => {
   
   if (activeTab.value === 'unread') {
     result = result.filter(m => !m.read)
+  }
+  
+  const keyword = searchQuery.value.trim()
+  if (keyword) {
+    result = result.filter(m =>
+      (m.title && m.title.includes(keyword)) ||
+      (m.desc && m.desc.includes(keyword)) ||
+      (m.sender && m.sender.includes(keyword))
+    )
   }
   
   return result

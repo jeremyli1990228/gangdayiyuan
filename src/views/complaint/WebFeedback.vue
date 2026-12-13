@@ -231,11 +231,11 @@
         <div class="table-cell" style="width: 180px; flex-shrink: 0;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in feedbackList" :key="item.id">
+        <div class="table-row" v-for="(item, index) in pagedData" :key="item.id">
           <div class="table-cell" style="width: 60px; flex-shrink: 0;">
             <input type="checkbox" class="checkbox">
           </div>
-          <div class="table-cell" style="width: 60px; flex-shrink: 0;">{{ index + 1 }}</div>
+          <div class="table-cell" style="width: 60px; flex-shrink: 0;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 100px; flex-shrink: 0;">{{ item.submitterName }}</div>
           <div class="table-cell" style="width: 180px; flex-shrink: 0;">{{ item.email }}</div>
           <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ getCategoryText(item.category) }}</div>
@@ -271,15 +271,16 @@
             <a href="#" class="action-link" @click.prevent="replyFeedback(item)" v-if="item.status === 2">回复</a>
           </div>
         </div>
+        <div class="table-empty" v-if="filteredData.length === 0" style="padding: 40px 0; text-align: center; color: #999; font-size: 14px;">暂无数据</div>
       </div>
     </div>
 
     <div class="pagination">
-      <div class="pagination-info">共 {{ total }} 条记录</div>
+      <div class="pagination-info">共 {{ filteredData.length }} 条记录</div>
       <div class="pagination-controls">
-        <button class="pagination-btn" :disabled="currentPage === 1">上一页</button>
+        <button class="pagination-btn" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
         <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
-        <button class="pagination-btn" :disabled="currentPage === totalPages">下一页</button>
+        <button class="pagination-btn" :disabled="currentPage >= totalPages" @click="currentPage++">下一页</button>
       </div>
     </div>
 
@@ -531,8 +532,7 @@ onUnmounted(() => {
 const showDetailDrawer = ref(false)
 const showHandleDrawer = ref(false)
 const currentPage = ref(1)
-const totalPages = ref(5)
-const total = ref(12)
+const pageSize = ref(10)
 
 const currentFeedback = ref({})
 const handleForm = ref({
@@ -583,6 +583,28 @@ const filterForm = ref({
   status: ''
 })
 
+// 已生效条件（点击查询/回车后才同步）
+const appliedForm = ref({
+  submitterName: '',
+  email: '',
+  category: '',
+  feedbackType: '',
+  relation: '',
+  province: '',
+  city: '',
+  district: '',
+  staffDept: '',
+  staffName: '',
+  staffCategory: '',
+  phone: '',
+  gender: '',
+  minAge: '',
+  maxAge: '',
+  startDate: '',
+  endDate: '',
+  status: ''
+})
+
 const cityOptions = computed(() => {
   return getCitiesByProvince(filterForm.value.province)
 })
@@ -601,7 +623,8 @@ const onCityChange = () => {
 }
 
 const handleSearch = () => {
-  console.log('搜索条件:', filterForm.value)
+  appliedForm.value = { ...filterForm.value }
+  currentPage.value = 1
 }
 
 const handleReset = () => {
@@ -625,6 +648,8 @@ const handleReset = () => {
     endDate: '',
     status: ''
   }
+  appliedForm.value = { ...filterForm.value }
+  currentPage.value = 1
 }
 
 const feedbackList = ref([
@@ -635,6 +660,42 @@ const feedbackList = ref([
   { id: 5, submitterName: '郑先生', email: 'zhengxs@example.com', phone: '13900139005', sourcePage: '医院官网-首页', category: 'complaint', feedbackType: '环境卫生', relation: 'self', province: '浙江省', city: '杭州市', district: '西湖区', staffDept: '后勤', staffName: '', staffCategory: 'logistics', gender: 'male', age: 42, submitTime: '2026-06-03 10:30:00', description: '上次去医院看到停车场垃圾很多，希望加强清洁管理。', status: 3, endTime: '2026-06-04 11:00:00', rating: 5, ratingContent: '处理迅速，非常满意', handleResult: '已通知后勤部门加强停车场清洁管理。', images: ['https://via.placeholder.com/100'] },
   { id: 6, submitterName: '陈女士', email: 'chenns@example.com', phone: '13900139006', sourcePage: '医院官网-科室介绍', category: 'thanks', feedbackType: '服务态度', relation: 'self', province: '广东省', city: '深圳市', district: '福田区', staffDept: '外科', staffName: '刘主任', staffCategory: 'doctor', gender: 'female', age: 55, submitTime: '2026-06-02 09:15:00', description: '感谢刘主任的精心治疗，手术非常成功，恢复得很好。', status: 3, endTime: '2026-06-03 10:00:00', rating: 5, ratingContent: '非常感谢，医术高明', handleResult: '已转达感谢，继续保持优质医疗服务。', images: [] }
 ])
+
+// 反馈类型下拉取值为 1/2/3，数据中存的是中文名称，比对前先映射
+const feedbackTypeMap = { 1: '服务态度', 2: '医疗质量', 3: '就医流程' }
+
+// 仅使用已生效条件（appliedForm）过滤；文本模糊匹配、下拉精确匹配、日期比较前 10 位，空条件跳过
+const filteredData = computed(() => {
+  return feedbackList.value.filter(item => {
+    if (appliedForm.value.submitterName && !String(item.submitterName || '').includes(appliedForm.value.submitterName)) return false
+    if (appliedForm.value.email && !String(item.email || '').includes(appliedForm.value.email)) return false
+    if (appliedForm.value.category && item.category !== appliedForm.value.category) return false
+    if (appliedForm.value.feedbackType && item.feedbackType !== feedbackTypeMap[appliedForm.value.feedbackType]) return false
+    if (appliedForm.value.relation && item.relation !== appliedForm.value.relation) return false
+    if (appliedForm.value.province && item.province !== appliedForm.value.province) return false
+    if (appliedForm.value.city && item.city !== appliedForm.value.city) return false
+    if (appliedForm.value.district && item.district !== appliedForm.value.district) return false
+    if (appliedForm.value.staffDept && !String(item.staffDept || '').includes(appliedForm.value.staffDept)) return false
+    if (appliedForm.value.staffName && !String(item.staffName || '').includes(appliedForm.value.staffName)) return false
+    if (appliedForm.value.staffCategory && item.staffCategory !== appliedForm.value.staffCategory) return false
+    if (appliedForm.value.phone && !String(item.phone || '').includes(appliedForm.value.phone)) return false
+    if (appliedForm.value.gender && item.gender !== appliedForm.value.gender) return false
+    if (appliedForm.value.minAge !== '' && Number(item.age) < Number(appliedForm.value.minAge)) return false
+    if (appliedForm.value.maxAge !== '' && Number(item.age) > Number(appliedForm.value.maxAge)) return false
+    const submitDate = String(item.submitTime || '').slice(0, 10)
+    if (appliedForm.value.startDate && submitDate < appliedForm.value.startDate.slice(0, 10)) return false
+    if (appliedForm.value.endDate && submitDate > appliedForm.value.endDate.slice(0, 10)) return false
+    if (appliedForm.value.status !== '' && String(item.status) !== appliedForm.value.status) return false
+    return true
+  })
+})
+
+const totalPages = computed(() => Math.ceil(filteredData.value.length / pageSize.value) || 1)
+
+const pagedData = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value
+  return filteredData.value.slice(start, start + pageSize.value)
+})
 
 const getStatusClass = (status) => {
   const classes = ['pending', 'processing', 'resolved', 'rated']
