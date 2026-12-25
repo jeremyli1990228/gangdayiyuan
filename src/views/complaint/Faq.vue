@@ -15,7 +15,7 @@
 
     <!-- 页面标题 -->
     <div class="page-header">
-      <h1 class="page-title">常见问题</h1>
+      <h1 class="page-title">常见问题管理</h1>
     </div>
 
     <!-- 筛选栏 -->
@@ -49,7 +49,7 @@
             <circle cx="11" cy="11" r="8" stroke-width="2"/>
             <path d="M21 21L16.65 16.65" stroke-width="2" stroke-linecap="round"/>
           </svg>
-          搜索
+          查询
         </button>
         <button class="btn btn-secondary" @click="handleReset">重置</button>
       </div>
@@ -61,7 +61,7 @@
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
         </svg>
-        新增问题
+        新增
       </button>
       <button class="btn btn-secondary">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -69,7 +69,7 @@
           <path d="M17 8L12 3L7 8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M12 3V15" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        批量导入
+        导入
       </button>
       <button class="btn btn-secondary">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -78,6 +78,12 @@
           <path d="M12 15V3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         导出
+      </button>
+      <button class="btn btn-secondary">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M4 6h16M4 12h16M4 18h10" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        管理分类
       </button>
     </div>
 

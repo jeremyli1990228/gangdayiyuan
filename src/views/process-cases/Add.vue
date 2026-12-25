@@ -225,8 +225,21 @@
         </div>
         <div class="form-row">
           <div class="form-item required">
-            <label>原因</label>
+            <label>原因分类</label>
             <select class="form-select" v-model="form.reason">
+              <option value="">请选择</option>
+              <option value="服务态度">服务态度</option>
+              <option value="医疗质量">医疗质量</option>
+              <option value="就医流程">就医流程</option>
+              <option value="环境卫生">环境卫生</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-item">
+            <label>反馈原因</label>
+            <select class="form-select" v-model="form.feedbackReason">
               <option value="">请选择</option>
               <option value="服务态度">服务态度</option>
               <option value="医疗质量">医疗质量</option>
@@ -452,16 +465,16 @@
           <div class="form-item">
             <div class="checkbox-group">
               <label class="checkbox-item">
-                <input type="checkbox" value="转诊" v-model="form.results">
-                <span>转诊</span>
+                <input type="checkbox" value="不涉及" v-model="form.results">
+                <span>不涉及</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="病历质量改进" v-model="form.results">
-                <span>病历质量改进</span>
+                <input type="checkbox" value="转不良事件" v-model="form.results">
+                <span>转不良事件</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="持续质量努力" v-model="form.results">
-                <span>持续质量努力</span>
+                <input type="checkbox" value="持续质量改进" v-model="form.results">
+                <span>持续质量改进</span>
               </label>
               <label class="checkbox-item">
                 <input type="checkbox" value="有出现过医疗暴力" v-model="form.results">
@@ -476,8 +489,8 @@
                 <span>经济损失</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="需进行鉴定" v-model="form.results">
-                <span>需进行鉴定</span>
+                <input type="checkbox" value="曾进行鉴定" v-model="form.results">
+                <span>曾进行鉴定</span>
               </label>
               <label class="checkbox-item">
                 <input type="checkbox" value="存在行政处罚" v-model="form.results">
@@ -528,7 +541,7 @@
                     <rect x="3" y="3" width="18" height="18" rx="2" stroke-width="2"/>
                     <path d="M3 9h18M9 21V9" stroke-width="2"/>
                   </svg>
-                  拍照/相册
+                  高拍仪拍照
                 </button>
                 <button class="btn-add">+ 添加</button>
               </div>
@@ -600,6 +613,7 @@ const form = reactive({
   // 原因及其诉求
   link: '',
   reason: '',
+  feedbackReason: '',
   appeal: '',
   feedbackTime: '',
   feedbackContent: '',

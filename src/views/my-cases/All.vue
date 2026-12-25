@@ -103,6 +103,8 @@
           </select>
         </div>
         <div class="form-actions">
+          <button class="btn btn-default" @click="handleExport">导出案件</button>
+          <button class="btn btn-default" @click="handleImport">导入案件</button>
           <button class="btn btn-primary" @click="handleSearch">
             <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">
               <circle cx="11" cy="11" r="8" stroke-width="2"/>
@@ -392,6 +394,25 @@ const handleSearch = () => {
   currentPage.value = 1
 }
 
+// 导出案件（现有系统按钮）：将当前筛选结果导出为 CSV
+const handleExport = () => {
+  const headers = ['案件编号', '患者姓名', '反馈人', '反馈方式', '涉及科室', '受理人', '案件类型', '案件状态', '最新回复时间', '至联系反馈人', '受理时间', '最后更新时间']
+  const rows = filteredData.value.map(item => [item.caseNumber, item.patientName, item.feedbackPerson, item.feedbackMethod, item.department, item.handler || '', item.caseType, item.caseStatus, item.lastReplyTime, item.contactFeedbackTime, item.acceptTime, item.lastUpdateTime])
+  const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n')
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = '所有案件.csv'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+// 导入案件（现有系统按钮）：原型演示提示
+const handleImport = () => {
+  window.alert('请选择需要导入的案件文件（原型演示）')
+}
+
 const handleReset = () => {
   searchForm.caseNumber = ''
   searchForm.patientName = ''
@@ -588,6 +609,17 @@ const jumpToPage = () => {
 
 .btn-expand:hover {
   background-color: #e6f7ff;
+}
+
+.btn-default {
+  background-color: #fff;
+  color: #333;
+  border: 1px solid #d9d9d9;
+}
+
+.btn-default:hover {
+  color: #1890ff;
+  border-color: #1890ff;
 }
 
 .table-container {

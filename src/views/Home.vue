@@ -24,7 +24,7 @@
           >
             完结归档判定
           </div>
-          <button class="view-all-btn">
+          <button class="view-all-btn" @click="goViewAll">
             <span>查看全部</span>
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -64,13 +64,13 @@
                   </template>
                   <template v-else-if="col.key === 'actions'">
                     <template v-if="activeTab === 'opinion'">
-                      <button class="btn btn-primary">
+                      <button class="btn btn-text" @click="goReply(item)">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         <span>回复</span>
                       </button>
-                      <button class="btn btn-outline">
+                      <button class="btn btn-text" @click="goDetail(item)">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                           <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -79,7 +79,7 @@
                       </button>
                     </template>
                     <template v-else-if="activeTab === 'archive'">
-                      <button class="btn btn-outline">
+                      <button class="btn btn-text" @click="goApprove(item)">
                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
@@ -111,10 +111,10 @@
     <div class="side-panel">
       <div class="side-panel-header">
         <h3>未读消息</h3>
-        <button class="side-view-all">全部通知</button>
+        <button class="side-view-all" @click="goNotifications">全部通知</button>
       </div>
       <div class="message-list">
-        <div class="message-item" v-for="(msg, index) in messages" :key="index">
+        <div class="message-item clickable" v-for="(msg, index) in messages" :key="index" @click="goNotifications">
           <div class="message-time">{{ msg.time }}</div>
           <div class="message-content">{{ msg.content }}</div>
         </div>
@@ -125,8 +125,32 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const activeTab = ref('opinion')
+
+// 查看全部：按当前页签跳转到“我的案件”对应列表
+const viewAllPathMap = {
+  opinion: '/my-cases/opinions',
+  validity: '/my-cases/validity',
+  archive: '/my-cases/archive'
+}
+const goViewAll = () => {
+  router.push(viewAllPathMap[activeTab.value])
+}
+const goDetail = (item) => {
+  router.push(`/process-cases/detail/${item.caseNo}`)
+}
+const goReply = (item) => {
+  router.push(`/process-cases/detail/${item.caseNo}`)
+}
+const goApprove = (item) => {
+  router.push(`/process-cases/detail/${item.caseNo}`)
+}
+const goNotifications = () => {
+  router.push('/messages/inbox')
+}
 
 const columnsConfig = {
   opinion: [
@@ -163,28 +187,39 @@ const columnsConfig = {
 const tableDataConfig = {
   opinion: [
     {
-      transferTime: '2023-10-22 16:38:37',
+      caseNo: '0001588420260807001',
+      transferTime: '2026-12-09 11:45:11',
       initiator: '付世平',
-      patientName: '张小明',
-      patientNo: 'NO2350',
-      validity: ''
+      patientName: '未知',
+      patientNo: '未知',
+      validity: '已回复'
     },
     {
-      transferTime: '2023-10-22 16:38:20',
+      caseNo: '0001588420260807002',
+      transferTime: '2026-12-09 11:30:26',
       initiator: '付世平',
-      patientName: '张小明',
-      patientNo: 'NO2350',
-      validity: ''
+      patientName: '未知',
+      patientNo: '未知',
+      validity: '已回复'
     },
     {
-      transferTime: '2023-10-22 16:37:56',
+      caseNo: '0001588420260807003',
+      transferTime: '2026-12-09 11:12:08',
       initiator: '付世平',
-      patientName: '张小明',
-      patientNo: 'NO2350',
-      validity: ''
+      patientName: '未知',
+      patientNo: '未知',
+      validity: '已回复'
     }
   ],
-  validity: [],
+  validity: [
+    {
+      caseNo: '0001588420260807002',
+      originalGroup: '测试服务组',
+      originalHandler: '付世平',
+      transferNote: '移交',
+      transferTime: '2026-09-01 15:06:30'
+    }
+  ],
   archive: [
     {
       caseNo: '000157420231022002',
@@ -205,20 +240,20 @@ const currentTableData = computed(() => tableDataConfig[activeTab.value])
 
 const messages = [
   {
-    time: '2026-06-01 01:15:51',
+    time: '2026-12-25 10:15:51',
+    content: '投诉反馈[110]将在1天后超时，请及时处理'
+  },
+  {
+    time: '2026-12-25 09:20:05',
+    content: '你有新的案件等待协助回复，请及时处理'
+  },
+  {
+    time: '2026-12-24 17:40:10',
+    content: '有新的案件抄送，请点击查看详情'
+  },
+  {
+    time: '2026-12-24 15:38:30',
     content: '你提交的案件申请已被通过，请查看详情'
-  },
-  {
-    time: '2023-10-22 13:20:05',
-    content: '你提交的案件申请已被通过，请查看详情'
-  },
-  {
-    time: '2023-10-22 12:40:10',
-    content: '你有新的案件等待审批，请及时处理'
-  },
-  {
-    time: '2023-10-22 12:38:30',
-    content: '你有新的案件等待审批，请及时处理'
   }
 ]
 </script>
@@ -397,6 +432,26 @@ const messages = [
 
 .btn-outline:hover {
   background-color: #e6f7ff;
+}
+
+/* 现有系统首页操作列为蓝色文字链按钮 */
+.btn-text {
+  background: transparent;
+  color: #1890ff;
+  padding: 2px 4px;
+  margin-right: 12px;
+}
+
+.btn-text:hover {
+  color: #40a9ff;
+}
+
+.message-item.clickable {
+  cursor: pointer;
+}
+
+.message-item.clickable:hover .message-content {
+  color: #1890ff;
 }
 
 .empty-state {

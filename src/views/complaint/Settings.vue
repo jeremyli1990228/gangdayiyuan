@@ -10,7 +10,7 @@
       <span class="breadcrumb-separator">/</span>
       <span class="breadcrumb-item">投诉管理</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item active">反馈设置</span>
+      <span class="breadcrumb-item active">设置</span>
     </div>
 
     <!-- 页面标题 -->

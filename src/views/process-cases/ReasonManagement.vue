@@ -9,11 +9,11 @@
       <span class="breadcrumb-separator">/</span>
       <span class="breadcrumb-item">处理案件</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item active">原因管理</span>
+      <span class="breadcrumb-item active">原因分类管理</span>
     </div>
 
     <div class="page-header">
-      <h1 class="page-title">原因管理</h1>
+      <h1 class="page-title">原因分类管理</h1>
       <button class="btn btn-primary" @click="openAddDrawer">
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
           <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>

@@ -133,6 +133,7 @@
         <div class="table-cell" style="width: 100px;">案件类型</div>
         <div class="table-cell" style="width: 100px;">案件状态</div>
         <div class="table-cell" style="width: 120px;">最新回复时间</div>
+        <div class="table-cell" style="width: 120px;">至联系反馈人</div>
         <div class="table-cell" style="width: 120px;">受理时间</div>
         <div class="table-cell" style="width: 140px;">最后更新时间</div>
       </div>
@@ -157,6 +158,7 @@
           <div class="table-cell" style="width: 120px;">
             <span class="reply-time" :class="item.replyTimeClass">{{ item.replyTime }}</span>
           </div>
+          <div class="table-cell" style="width: 120px;">{{ item.contactFeedbackTime || '' }}</div>
           <div class="table-cell" style="width: 120px;">{{ item.acceptTime }}</div>
           <div class="table-cell" style="width: 140px;">{{ item.lastUpdateTime }}</div>
         </div>

@@ -33,11 +33,12 @@
         <div class="table-cell" style="width: 160px;">工单编号</div>
         <div class="table-cell" style="width: 100px;">患者姓名</div>
         <div class="table-cell" style="width: 100px;">反馈人</div>
-        <div class="table-cell" style="width: 100px;">工单平台来源</div>
-        <div class="table-cell" style="width: 150px;">涉及科室</div>
+        <div class="table-cell" style="width: 100px;">受理人</div>
+        <div class="table-cell" style="width: 120px;">签收日期</div>
+        <div class="table-cell" style="width: 120px;">平台来源</div>
         <div class="table-cell" style="width: 100px;">工单分类</div>
         <div class="table-cell" style="width: 100px;">紧急程度</div>
-        <div class="table-cell" style="width: 120px;">保存时间</div>
+        <div class="table-cell" style="width: 140px;">创建时间</div>
         <div class="table-cell" style="width: 140px;">操作</div>
       </div>
       <div class="table-body">
@@ -51,13 +52,14 @@
           </div>
           <div class="table-cell" style="width: 100px;">{{ item.patientName }}</div>
           <div class="table-cell" style="width: 100px;">{{ item.feedbackPerson }}</div>
-          <div class="table-cell" style="width: 100px;">{{ item.source }}</div>
-          <div class="table-cell" style="width: 150px;">{{ item.department }}</div>
+          <div class="table-cell" style="width: 100px;">{{ item.receiver || '' }}</div>
+          <div class="table-cell" style="width: 120px;">{{ item.signDate || '' }}</div>
+          <div class="table-cell" style="width: 120px;">{{ item.source }}</div>
           <div class="table-cell" style="width: 100px;">{{ item.category }}</div>
           <div class="table-cell" style="width: 100px;">
             <span :class="['urgency-tag', urgencyClass(item.urgency)]">{{ item.urgency }}</span>
           </div>
-          <div class="table-cell" style="width: 120px;">{{ item.saveTime }}</div>
+          <div class="table-cell" style="width: 140px;">{{ item.saveTime }}</div>
           <div class="table-cell" style="width: 140px;">
             <button class="btn btn-primary btn-edit" @click="editDraft(item)">编辑</button>
             <button class="btn btn-outline btn-delete" @click="deleteDraft(index)">删除</button>

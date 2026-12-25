@@ -12,7 +12,7 @@
     </div>
 
     <div class="page-header">
-      <h1 class="page-title">反馈配置</h1>
+      <h1 class="page-title">反馈设置</h1>
     </div>
 
     <div class="settings-card">

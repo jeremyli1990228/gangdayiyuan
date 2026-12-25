@@ -67,6 +67,11 @@ const routes = [
     component: () => import('../views/my-cases/All.vue')
   },
   {
+    path: '/my-cases/improve-follow',
+    name: 'myCasesImproveFollow',
+    component: () => import('../views/my-cases/ImproveFollow.vue')
+  },
+  {
     path: '/process-cases/add',
     name: 'processCasesAdd',
     component: () => import('../views/process-cases/Add.vue')
@@ -97,6 +102,11 @@ const routes = [
     component: () => import('../views/report-cases/Add.vue')
   },
   {
+    path: '/report-cases/build',
+    name: 'reportCasesBuild',
+    component: () => import('../views/report-cases/Build.vue')
+  },
+  {
     path: '/report-cases/mine',
     name: 'reportCasesMine',
     component: () => import('../views/report-cases/Mine.vue')
@@ -125,6 +135,11 @@ const routes = [
     path: '/learning/document-center',
     name: 'learningDocumentCenter',
     component: () => import('../views/learning/DocumentCenter.vue')
+  },
+  {
+    path: '/learning/template-center',
+    name: 'learningTemplateCenter',
+    component: () => import('../views/learning/TemplateCenter.vue')
   },
   {
     path: '/statistics/case-trend',
@@ -486,6 +501,12 @@ const routes = [
     path: '/process-cases/reason-management',
     name: 'processCasesReasonManagement',
     component: () => import('../views/process-cases/ReasonManagement.vue')
+  },
+  // 反馈方式管理
+  {
+    path: '/process-cases/feedback-way',
+    name: 'processCasesFeedbackWay',
+    component: () => import('../views/process-cases/FeedbackWay.vue')
   },
   // 案件字段配置
   {

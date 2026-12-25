@@ -8,7 +8,7 @@
         </svg>
       </span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item">线上反馈</span>
+      <span class="breadcrumb-item">就医反馈</span>
       <span class="breadcrumb-separator">/</span>
       <span class="breadcrumb-item active">数据统计</span>
     </div>
@@ -16,6 +16,10 @@
     <!-- 页面标题 -->
     <div class="page-header">
       <h1 class="page-title">数据统计</h1>
+      <div class="page-header-actions">
+        <button class="btn btn-secondary" @click="handleExportChart">导出图表报告</button>
+        <button class="btn btn-primary" @click="handleExportTable">导出表格报告</button>
+      </div>
     </div>
 
     <!-- 时间筛选 -->
@@ -506,6 +510,14 @@
 import { ref, computed } from 'vue'
 
 const activeTime = ref('month')
+
+// 导出图表报告 / 导出表格报告（现有系统按钮）
+const handleExportChart = () => {
+  window.alert('图表报告已生成（原型演示）')
+}
+const handleExportTable = () => {
+  window.alert('表格报告已导出（原型演示）')
+}
 
 // 各图表当前选中的类型
 const chart1Type = ref('pie')
@@ -1457,6 +1469,18 @@ const chart3ResolvedLinePath = computed(() => {
 
 /* 表格 */
 .table-container { overflow: hidden; }
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
 .table-header {
   display: flex;

@@ -33,7 +33,7 @@
             <polyline points="7 10 12 15 17 10" stroke-width="2"/>
             <line x1="12" y1="15" x2="12" y2="3" stroke-width="2"/>
           </svg>
-          批量导出
+          导出工单
         </button>
         <button class="btn btn-outline btn-import">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="#1890ff">
@@ -41,7 +41,7 @@
             <polyline points="7 10 12 15 17 10" stroke-width="2"/>
             <line x1="12" y1="15" x2="12" y2="3" stroke-width="2"/>
           </svg>
-          批量导入
+          导入工单
         </button>
       </div>
     </div>

@@ -44,8 +44,6 @@
         <div class="table-cell" style="width: 120px;">原受理组</div>
         <div class="table-cell" style="width: 120px;">原受理人</div>
         <div class="table-cell" style="width: 150px;">移交说明</div>
-        <div class="table-cell" style="width: 120px;">移交受理组</div>
-        <div class="table-cell" style="width: 120px;">移交受理人</div>
         <div class="table-cell" style="width: 140px;">移交时间</div>
       </div>
       <div class="table-body">

@@ -12,7 +12,7 @@
     </div>
     
     <div class="page-header">
-      <h1 class="page-title">报备记录</h1>
+      <h1 class="page-title">所有报备</h1>
       <div class="page-header-actions">
         <button class="btn btn-primary" @click="handleSearch">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" xmlns="http://www.w3.org/2000/svg">

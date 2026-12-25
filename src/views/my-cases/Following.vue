@@ -8,7 +8,31 @@
       <span class="breadcrumb-item active">我跟进的</span>
     </div>
     <h1 class="page-title">我跟进的</h1>
-    
+
+    <!-- 案件预警提醒（现有系统顶部提示条） -->
+    <div class="warning-banner" v-if="showWarning">
+      <div class="warning-header">
+        <span class="warning-title">案件预警提醒</span>
+        <span class="warning-stat danger">超期 6 条</span>
+        <span class="warning-stat warning">临期 0 条</span>
+        <div class="warning-actions">
+          <button class="link-btn" @click="refreshWarning">刷新</button>
+          <button class="link-btn" @click="showWarning = false">收起</button>
+        </div>
+      </div>
+      <div class="warning-list" v-if="warningExpanded">
+        <div class="warning-item" v-for="(w, i) in warningList" :key="i">
+          <span class="warning-tag">超期</span>
+          <span class="warning-case">{{ w.caseNo }}</span>
+          <span class="warning-desc">{{ w.desc }}</span>
+          <span class="warning-time">已超期{{ w.hours }} · {{ w.deadline }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="warning-collapsed" v-else>
+      <button class="link-btn" @click="showWarning = true">展开案件预警提醒</button>
+    </div>
+
     <div class="search-form" v-search-enter="handleSearch">
       <div class="form-row">
         <div class="form-item">
@@ -16,8 +40,8 @@
           <input type="text" v-model="searchForm.caseNo" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
-          <label>反馈人</label>
-          <input type="text" v-model="searchForm.feedbackPerson" placeholder="请输入" class="form-input">
+          <label>患者姓名</label>
+          <input type="text" v-model="searchForm.patientName" placeholder="请输入" class="form-input">
         </div>
         <div class="form-item">
           <label>涉及科室</label>
@@ -41,20 +65,20 @@
       </div>
       <div class="form-row">
         <div class="form-item">
-          <label>受理类型</label>
-          <select class="form-select" v-model="searchForm.caseType">
-            <option value="">请选择</option>
-            <option value="表扬">表扬</option>
-            <option value="投诉">投诉</option>
-          </select>
-        </div>
-        <div class="form-item">
           <label>受理时间</label>
           <div class="date-inputs">
             <input type="text" v-model="searchForm.startDate" placeholder="开始日期" class="form-input date-input">
             <span class="date-separator">至</span>
             <input type="text" v-model="searchForm.endDate" placeholder="结束日期" class="form-input date-input">
           </div>
+        </div>
+        <div class="form-item">
+          <label>受理类型</label>
+          <select class="form-select" v-model="searchForm.caseType">
+            <option value="">请选择</option>
+            <option value="表扬">表扬</option>
+            <option value="投诉">投诉</option>
+          </select>
         </div>
         <div class="form-actions">
           <button class="btn btn-primary" @click="handleSearch">
@@ -70,6 +94,43 @@
             </svg>
             重置
           </button>
+          <button class="btn btn-default" @click="expanded = !expanded">{{ expanded ? '收起查询条件' : '展开查询条件' }}</button>
+        </div>
+      </div>
+      <div class="form-row" v-if="expanded">
+        <div class="form-item">
+          <label>科室类型</label>
+          <select class="form-select" v-model="searchForm.departmentType">
+            <option value="">请选择</option>
+            <option value="临床科室">临床科室</option>
+            <option value="职能部门">职能部门</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>涉及人员</label>
+          <input type="text" v-model="searchForm.involvedStaff" placeholder="请输入" class="form-input">
+        </div>
+        <div class="form-item">
+          <label>反馈人姓名</label>
+          <input type="text" v-model="searchForm.feedbackPerson" placeholder="请输入" class="form-input">
+        </div>
+        <div class="form-item">
+          <label>病人号</label>
+          <input type="text" v-model="searchForm.patientNo" placeholder="请输入" class="form-input">
+        </div>
+      </div>
+      <div class="form-row" v-if="expanded">
+        <div class="form-item">
+          <label>联系方式</label>
+          <input type="text" v-model="searchForm.contact" placeholder="请输入" class="form-input">
+        </div>
+        <div class="form-item">
+          <label>自定人员</label>
+          <input type="text" v-model="searchForm.customStaff" placeholder="请输入" class="form-input">
+        </div>
+        <div class="form-item">
+          <label>受理人</label>
+          <input type="text" v-model="searchForm.handler" placeholder="请输入" class="form-input">
         </div>
       </div>
     </div>
@@ -217,26 +278,55 @@ const tableData = ref([
   }
 ])
 
+// 案件预警提醒
+const showWarning = ref(true)
+const warningExpanded = ref(true)
+const refreshWarning = () => {
+  warningExpanded.value = true
+}
+const warningList = [
+  { caseNo: '0001582320260731001', desc: '主案件 · 意见 · 付世平', hours: '3542小时2分钟', deadline: '2026-07-31 00:00' },
+  { caseNo: '0001582420260731002', desc: '协办 · 意见 · 付世平', hours: '3446小时2分钟', deadline: '2026-08-04 00:00' },
+  { caseNo: '0001584120260803001', desc: '主案件 · 其他事件 · 付世平', hours: '3422小时2分钟', deadline: '2026-08-05 00:00' }
+]
+
+// 展开/收起查询条件
+const expanded = ref(false)
+
 // 筛选条件
 const searchForm = reactive({
   caseNo: '',
-  feedbackPerson: '',
+  patientName: '',
   department: '',
   caseStatus: '',
-  caseType: '',
   startDate: '',
-  endDate: ''
+  endDate: '',
+  caseType: '',
+  departmentType: '',
+  involvedStaff: '',
+  feedbackPerson: '',
+  patientNo: '',
+  contact: '',
+  customStaff: '',
+  handler: ''
 })
 
 // 已生效条件（点击查询/回车后才同步，避免输入或输入法上屏时实时过滤）
 const appliedForm = reactive({
   caseNo: '',
-  feedbackPerson: '',
+  patientName: '',
   department: '',
   caseStatus: '',
-  caseType: '',
   startDate: '',
-  endDate: ''
+  endDate: '',
+  caseType: '',
+  departmentType: '',
+  involvedStaff: '',
+  feedbackPerson: '',
+  patientNo: '',
+  contact: '',
+  customStaff: '',
+  handler: ''
 })
 
 const currentPage = ref(1)
@@ -247,6 +337,7 @@ const jumpPage = ref(1)
 const filteredData = computed(() => {
   return tableData.value.filter(item => {
     if (appliedForm.caseNo && !String(item.caseNo).includes(appliedForm.caseNo)) return false
+    if (appliedForm.patientName && !String(item.patientName).includes(appliedForm.patientName)) return false
     if (appliedForm.feedbackPerson && !String(item.feedbackPerson).includes(appliedForm.feedbackPerson)) return false
     if (appliedForm.department && item.department !== appliedForm.department) return false
     if (appliedForm.caseStatus && item.caseStatus !== appliedForm.caseStatus) return false
@@ -272,13 +363,7 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
-  searchForm.caseNo = ''
-  searchForm.feedbackPerson = ''
-  searchForm.department = ''
-  searchForm.caseStatus = ''
-  searchForm.caseType = ''
-  searchForm.startDate = ''
-  searchForm.endDate = ''
+  Object.keys(searchForm).forEach(k => { searchForm[k] = '' })
   Object.assign(appliedForm, searchForm)
   currentPage.value = 1
 }
@@ -455,6 +540,110 @@ const jumpToPage = () => {
 
 .btn-warning:hover {
   background-color: #ffc53d;
+}
+
+.btn-default {
+  background-color: #fff;
+  color: #333;
+  border: 1px solid #d9d9d9;
+}
+
+.btn-default:hover {
+  color: #1890ff;
+  border-color: #1890ff;
+}
+
+.warning-banner {
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+
+.warning-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.warning-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #874d00;
+}
+
+.warning-stat.danger {
+  color: #f5222d;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.warning-stat.warning {
+  color: #faad14;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.warning-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.link-btn {
+  background: transparent;
+  border: none;
+  color: #1890ff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.warning-list {
+  margin-top: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+  border-top: 1px dashed #ffe58f;
+  padding-top: 8px;
+}
+
+.warning-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.warning-tag {
+  background: #fff1f0;
+  color: #f5222d;
+  border: 1px solid #ffa39e;
+  border-radius: 3px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.warning-case {
+  color: #1890ff;
+}
+
+.warning-desc {
+  color: #666;
+}
+
+.warning-time {
+  margin-left: auto;
+  color: #999;
+}
+
+.warning-collapsed {
+  margin-bottom: 12px;
 }
 
 .table-container {

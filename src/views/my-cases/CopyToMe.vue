@@ -57,7 +57,7 @@
         <div class="table-col" style="width: 180px;">案件编号</div>
         <div class="table-col" style="width: 140px;">转办类型</div>
         <div class="table-col" style="flex: 1;">转办说明</div>
-        <div class="table-col" style="width: 120px;">操作</div>
+        <div class="table-col" style="width: 160px;">操作</div>
       </div>
       <div class="table-body">
         <div class="table-row" v-for="(item, index) in pagedData" :key="index">
@@ -71,7 +71,8 @@
             <span class="transfer-type" :class="item.typeClass">{{ item.transferType }}</span>
           </div>
           <div class="table-col" style="flex: 1; color: #666;">{{ item.description }}</div>
-          <div class="table-col" style="width: 120px;">
+          <div class="table-col" style="width: 160px;">
+            <a class="action-link" @click="viewDetail(item)">回复</a>
             <a class="action-link" @click="viewDetail(item)">案件详情</a>
           </div>
         </div>

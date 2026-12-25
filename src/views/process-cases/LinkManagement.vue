@@ -64,7 +64,7 @@
         </div>
         <div class="drawer-body">
           <div class="form-item required">
-            <label class="form-label">环节名称</label>
+            <label class="form-label">涉及环节名称</label>
             <input type="text" class="form-input" v-model="formData.name" placeholder="请输入涉及环节名称" maxlength="50">
           </div>
           <div class="form-item">

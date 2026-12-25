@@ -48,6 +48,7 @@
         <div class="table-cell" style="width: 120px;">发起人</div>
         <div class="table-cell" style="width: 120px;">患者姓名</div>
         <div class="table-cell" style="width: 120px;">患者病号</div>
+        <div class="table-cell" style="width: 160px;">回复剩余有效期</div>
         <div class="table-cell">操作</div>
       </div>
       <div class="table-body">

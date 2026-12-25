@@ -26,39 +26,23 @@
     
     <div class="table-container">
       <div class="table-header">
-        <div class="table-cell checkbox-cell" style="width: 50px;">
-          <input type="checkbox" class="checkbox">
-        </div>
         <div class="table-cell" style="width: 60px;">序号</div>
-        <div class="table-cell" style="width: 160px;">案件编号</div>
-        <div class="table-cell" style="width: 100px;">患者姓名</div>
-        <div class="table-cell" style="width: 100px;">反馈人</div>
-        <div class="table-cell" style="width: 100px;">反馈方式</div>
-        <div class="table-cell" style="width: 150px;">涉及科室</div>
-        <div class="table-cell" style="width: 80px;">受理人</div>
-        <div class="table-cell" style="width: 100px;">案件类型</div>
-        <div class="table-cell" style="width: 120px;">受理时间</div>
-        <div class="table-cell" style="width: 140px;">操作</div>
+        <div class="table-cell" style="width: 180px;">患者姓名</div>
+        <div class="table-cell" style="width: 160px;">反馈人</div>
+        <div class="table-cell" style="width: 140px;">受理人</div>
+        <div class="table-cell" style="width: 200px;">创建时间</div>
+        <div class="table-cell" style="flex: 1;">操作</div>
       </div>
       <div class="table-body">
-        <div class="table-row" v-for="(item, index) in tableData" :key="index">
-          <div class="table-cell checkbox-cell" style="width: 50px;">
-            <input type="checkbox" class="checkbox">
-          </div>
+        <div class="table-row" v-for="(item, index) in tableData" :key="item.id">
           <div class="table-cell" style="width: 60px;">{{ index + 1 }}</div>
-          <div class="table-cell" style="width: 160px;">
-            <span class="case-no">{{ item.caseNo }}</span>
-          </div>
-          <div class="table-cell" style="width: 100px;">{{ item.patientName }}</div>
-          <div class="table-cell" style="width: 100px;">{{ item.feedbackPerson }}</div>
-          <div class="table-cell" style="width: 100px;">{{ item.feedbackMethod }}</div>
-          <div class="table-cell" style="width: 150px;">{{ item.department }}</div>
-          <div class="table-cell" style="width: 80px;">{{ item.receiver }}</div>
-          <div class="table-cell" style="width: 100px;">{{ item.caseType }}</div>
-          <div class="table-cell" style="width: 120px;">{{ item.createTime }}</div>
-          <div class="table-cell" style="width: 140px;">
-            <button class="btn btn-primary btn-edit">编辑</button>
-            <button class="btn btn-outline btn-delete">删除</button>
+          <div class="table-cell" style="width: 180px;">{{ item.patientName }}</div>
+          <div class="table-cell" style="width: 160px;">{{ item.feedbackPerson }}</div>
+          <div class="table-cell" style="width: 140px;">{{ item.receiver }}</div>
+          <div class="table-cell" style="width: 200px;">{{ item.createTime }}</div>
+          <div class="table-cell" style="flex: 1;">
+            <a class="action-link" @click="handleEdit(item)">编辑</a>
+            <a class="action-link danger" @click="handleDelete(item)">删除</a>
           </div>
         </div>
       </div>
@@ -98,11 +82,29 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 
-const tableData = ref([])
+const router = useRouter()
 
-const total = ref(0)
+// 与现有系统草稿箱一致的列表数据
+const tableData = ref([
+  { id: 1, patientName: '未知', feedbackPerson: '', receiver: '付世平', createTime: '2026-09-21 16:58:45' },
+  { id: 2, patientName: '测试受理人', feedbackPerson: '', receiver: '', createTime: '' },
+  { id: 3, patientName: '56565', feedbackPerson: '68657657', receiver: '付世平', createTime: '2026-06-30 04:40:10' }
+])
+
+const total = computed(() => tableData.value.length)
+
+const handleEdit = (item) => {
+  router.push(`/process-cases/edit/${item.id}`)
+}
+
+const handleDelete = (item) => {
+  if (window.confirm('确定删除该草稿吗？')) {
+    tableData.value = tableData.value.filter(d => d.id !== item.id)
+  }
+}
 </script>
 
 <style scoped>
@@ -222,6 +224,25 @@ const total = ref(0)
   height: 28px;
   padding: 0 12px;
   font-size: 12px;
+}
+
+.action-link {
+  color: #1890ff;
+  font-size: 13px;
+  cursor: pointer;
+  margin-right: 12px;
+}
+
+.action-link:hover {
+  color: #40a9ff;
+}
+
+.action-link.danger {
+  color: #ff4d4f;
+}
+
+.action-link.danger:hover {
+  color: #ff7875;
 }
 
 .table-container {

@@ -10,12 +10,12 @@
       <span class="breadcrumb-separator">/</span>
       <span class="breadcrumb-item">投诉管理</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item active">反馈类型</span>
+      <span class="breadcrumb-item active">反馈类型管理</span>
     </div>
 
     <!-- 页面标题 -->
     <div class="page-header">
-      <h1 class="page-title">反馈类型</h1>
+      <h1 class="page-title">反馈类型管理</h1>
     </div>
 
     <!-- 筛选栏 -->

@@ -4,13 +4,13 @@
     <div class="breadcrumb">
       <span class="breadcrumb-item">投诉管理</span>
       <span class="breadcrumb-separator">/</span>
-      <span class="breadcrumb-item active">满意度调查看板</span>
+      <span class="breadcrumb-item active">满意度统计看板</span>
     </div>
 
     <!-- 页面标题 + 操作 -->
     <div class="page-header-row">
       <div>
-        <h1 class="page-title">满意度调查看板</h1>
+        <h1 class="page-title">满意度统计看板</h1>
         <div class="page-subtitle">多维度满意度统计 · 同比环比分析 · 智能文本分类 · 一键导出</div>
       </div>
       <div class="page-actions">

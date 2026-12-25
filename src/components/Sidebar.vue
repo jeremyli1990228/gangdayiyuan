@@ -87,39 +87,13 @@ const toggleSubmenu = (key) => {
 
 const menuData = [
   {
-    key: 'my-cases',
-    title: '我的案件',
+    key: 'memo',
+    title: '个人备忘录',
     iconViewBox: '0 0 24 24',
-    iconPath: 'M12 2L2 7L12 12L22 7L12 2Z',
-    iconPath2: 'M2 17L12 22L22 17',
+    iconPath: 'M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z',
+    iconPath2: 'M7 7H17M7 12H17M7 17H12',
     items: [
-      { name: '我跟进的', path: '/my-cases/following' },
-      { name: '转办知悉', path: '/my-cases/transfer-notice' },
-      { name: '出具科室意见', path: '/my-cases/opinions' },
-      { name: '有效性判定', path: '/my-cases/validity' },
-      { name: '完结归档判定', path: '/my-cases/archive' },
-      { name: '我移交的', path: '/my-cases/transferred-out' },
-      { name: '移交我的', path: '/my-cases/transferred-in' },
-      { name: '我发起的转办', path: '/my-cases/initiated-transfer' },
-      { name: '我发起的申请', path: '/my-cases/initiated-application' },
-      { name: '抄送我的', path: '/my-cases/copy-to-me' },
-      { name: '我创建的', path: '/my-cases/my-created' },
-      { name: '所有案件', path: '/my-cases/all' }
-    ]
-  },
-  {
-    key: 'complaint',
-    title: '线上反馈',
-    iconViewBox: '0 0 24 24',
-    iconPath: 'M21 15A2 2 0 0 1 19 17H7L3 21V5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V15Z',
-    items: [
-      { name: '常见问题', path: '/complaint/faq' },
-      { name: '公众号反馈管理', path: '/complaint/wechat-feedback' },
-      { name: '网站反馈管理', path: '/complaint/web-feedback' },
-      { name: '反馈类型', path: '/complaint/feedback-type' },
-      { name: '数据统计', path: '/complaint/statistics' },
-      { name: '反馈设置', path: '/complaint/settings' },
-      { name: '我的反馈', path: '/complaint/my-feedback' }
+      { name: '备忘录列表', path: '/memo' }
     ]
   },
   {
@@ -149,18 +123,56 @@ const menuData = [
     ]
   },
   {
+    key: 'complaint',
+    title: '就医反馈',
+    iconViewBox: '0 0 24 24',
+    iconPath: 'M21 15A2 2 0 0 1 19 17H7L3 21V5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V15Z',
+    items: [
+      { name: '常见问题', path: '/complaint/faq' },
+      { name: '公众号反馈管理', path: '/complaint/wechat-feedback' },
+      { name: '网站反馈管理', path: '/complaint/web-feedback' },
+      { name: '反馈类型', path: '/complaint/feedback-type' },
+      { name: '数据统计', path: '/complaint/statistics' },
+      { name: '反馈设置', path: '/complaint/settings' },
+      { name: '我的反馈', path: '/complaint/my-feedback' }
+    ]
+  },
+  {
+    key: 'my-cases',
+    title: '我的案件',
+    iconViewBox: '0 0 24 24',
+    iconPath: 'M12 2L2 7L12 12L22 7L12 2Z',
+    iconPath2: 'M2 17L12 22L22 17',
+    items: [
+      { name: '我跟进的', path: '/my-cases/following' },
+      { name: '转办知悉', path: '/my-cases/transfer-notice' },
+      { name: '出具科室意见', path: '/my-cases/opinions' },
+      { name: '有效性判定', path: '/my-cases/validity' },
+      { name: '完结归档判定', path: '/my-cases/archive' },
+      { name: '我移交的', path: '/my-cases/transferred-out' },
+      { name: '移交我的', path: '/my-cases/transferred-in' },
+      { name: '我发起的转办', path: '/my-cases/initiated-transfer' },
+      { name: '我发起的申请', path: '/my-cases/initiated-application' },
+      { name: '抄送我的', path: '/my-cases/copy-to-me' },
+      { name: '转办改进', path: '/my-cases/improve-follow' },
+      { name: '我创建的', path: '/my-cases/my-created' },
+      { name: '所有案件', path: '/my-cases/all' }
+    ]
+  },
+  {
     key: 'process-cases',
     title: '处理案件',
     iconViewBox: '0 0 24 24',
     iconPath: 'M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z',
     iconPath2: 'M12 6V12L16 14',
     items: [
+      { name: '涉及环节管理', path: '/process-cases/link-management' },
+      { name: '原因分类管理', path: '/process-cases/reason-management' },
+      { name: '反馈方式管理', path: '/process-cases/feedback-way' },
+      { name: '案件字段配置', path: '/process-cases/field-management' },
       { name: '新增案件', path: '/process-cases/add' },
       { name: '所有案件', path: '/process-cases/all' },
-      { name: '草稿箱', path: '/process-cases/drafts' },
-      { name: '涉及环节管理', path: '/process-cases/link-management' },
-      { name: '原因管理', path: '/process-cases/reason-management' },
-      { name: '案件字段配置', path: '/process-cases/field-management' }
+      { name: '草稿箱', path: '/process-cases/drafts' }
     ]
   },
   {
@@ -170,6 +182,7 @@ const menuData = [
     iconPath: 'M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z',
     iconPath2: 'M14 2V8H20',
     items: [
+      { name: '生成案件', path: '/report-cases/build' },
       { name: '新增报备案件', path: '/report-cases/add' },
       { name: '我的报备', path: '/report-cases/mine' },
       { name: '所有报备', path: '/report-cases/all' }
@@ -191,7 +204,8 @@ const menuData = [
     iconViewBox: '0 0 24 24',
     iconPath: 'M12 6.25278V19.2528M12 6.25278C10.8321 5.47686 9.24649 5 7.5 5C5.75351 5 4.16789 5.47686 3 6.25278V19.2528C4.16789 18.4769 5.75351 18 7.5 18C9.24649 18 10.8321 18.4769 12 19.2528M12 6.25278C13.1679 5.47686 14.7535 5 16.5 5C18.2465 5 19.8321 5.47686 21 6.25278V19.2528C19.8321 18.4769 18.2465 18 16.5 18C14.7535 18 13.1679 18.4769 12 19.2528',
     items: [
-      { name: '文档中心', path: '/learning/document-center' }
+      { name: '文档中心', path: '/learning/document-center' },
+      { name: '模板中心', path: '/learning/template-center' }
     ]
   },
   {
@@ -200,6 +214,8 @@ const menuData = [
     iconViewBox: '0 0 24 24',
     iconPath: 'M3 3V21H21M3 3V21H21M3 3V21H21M7 16V12M12 16V8M17 16V4',
     items: [
+      { name: '满意度统计看板', path: '/statistics/satisfaction-dashboard' },
+      { name: '案件统计看板', path: '/statistics/complaint-dashboard' },
       { name: '案件变化趋势', path: '/statistics/case-trend' },
       { name: '案件受理类型分布', path: '/statistics/case-type-distribution' },
       { name: '案件状态分布', path: '/statistics/case-status-distribution' },
@@ -207,9 +223,7 @@ const menuData = [
       { name: '工作量统计', path: '/statistics/workload-statistics' },
       { name: '结案时长统计', path: '/statistics/case-duration' },
       { name: '满意度样本数统计', path: '/statistics/satisfaction-sample' },
-      { name: '满意度分项指标', path: '/statistics/satisfaction-indicators' },
-      { name: '满意度调查看板', path: '/statistics/satisfaction-dashboard' },
-      { name: '案件统计看板', path: '/statistics/complaint-dashboard' }
+      { name: '满意度分项指标', path: '/statistics/satisfaction-indicators' }
     ]
   },
   {
@@ -259,17 +273,7 @@ const menuData = [
       { name: '公共词库', path: '/settings/public-thesaurus' },
       { name: '个人词库', path: '/settings/personal-thesaurus' },
       { name: '审批设置', path: '/settings/approval-settings' },
-      { name: '反馈配置', path: '/settings/feedback-config' }
-    ]
-  },
-  {
-    key: 'memo',
-    title: '个人备忘录',
-    iconViewBox: '0 0 24 24',
-    iconPath: 'M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z',
-    iconPath2: 'M7 7H17M7 12H17M7 17H12',
-    items: [
-      { name: '备忘录列表', path: '/memo' }
+      { name: '反馈设置', path: '/settings/feedback-config' }
     ]
   },
   {
