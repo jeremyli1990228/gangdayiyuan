@@ -192,7 +192,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { getAllCases } from '../../utils/caseStore'
 
 const tableData = ref([
   {
@@ -360,6 +361,38 @@ const jumpToPage = () => {
     currentPage.value = jumpPage.value
   }
 }
+
+// 本地新增/编辑的案件合并进列表（同编号覆盖展示字段，新编号置顶）
+const statusClassMap = { '已结案': 'success', '跟进中': 'processing', '审批中': 'pending' }
+
+const toListRow = (c) => ({
+  caseNo: c.caseNo,
+  patientName: c.patient?.name || '-',
+  feedbackPerson: c.feedback?.name || '-',
+  feedbackMethod: c.involve?.feedbackMethod || '-',
+  department: c.involve?.department || '-',
+  receiver: c.accept?.acceptPerson || '-',
+  caseType: c.accept?.caseType || '-',
+  caseStatus: c.status || '跟进中',
+  statusClass: statusClassMap[c.status] || 'processing',
+  replyTime: '无新回复',
+  replyTimeClass: 'warning',
+  acceptTime: c.accept?.acceptDate || c.acceptTime || '-',
+  lastUpdateTime: c.updatedAt || c.acceptTime || '-',
+  caseNoClass: 'blue'
+})
+
+onMounted(() => {
+  getAllCases().forEach(c => {
+    const row = toListRow(c)
+    const idx = tableData.value.findIndex(item => item.caseNo === row.caseNo)
+    if (idx >= 0) {
+      tableData.value.splice(idx, 1, { ...tableData.value[idx], ...row, caseNoClass: tableData.value[idx].caseNoClass })
+    } else {
+      tableData.value.unshift(row)
+    }
+  })
+})
 </script>
 
 <style scoped>

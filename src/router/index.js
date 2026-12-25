@@ -82,6 +82,11 @@ const routes = [
     component: () => import('../views/process-cases/CaseDetail.vue')
   },
   {
+    path: '/process-cases/edit/:id?',
+    name: 'processCasesEdit',
+    component: () => import('../views/process-cases/Add.vue')
+  },
+  {
     path: '/process-cases/drafts',
     name: 'processCasesDrafts',
     component: () => import('../views/process-cases/Drafts.vue')

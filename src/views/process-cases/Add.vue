@@ -5,11 +5,11 @@
       <span class="breadcrumb-separator">›</span>
       <span class="breadcrumb-item">处理案件</span>
       <span class="breadcrumb-separator">›</span>
-      <span class="breadcrumb-item active">新增案件</span>
+      <span class="breadcrumb-item active">{{ isEdit ? '案件编辑' : '新增案件' }}</span>
     </div>
     
     <!-- 自动保存提示 -->
-    <div class="auto-save-bar" v-if="lastSaveTime">
+    <div class="auto-save-bar" v-if="lastSaveTime && !isEdit">
       <div class="auto-save-info">
         <span class="save-icon">💾</span>
         <span>已自动保存于 {{ lastSaveTime }}</span>
@@ -30,13 +30,13 @@
         <div class="form-row">
           <div class="form-item required">
             <label>姓名</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.patientName">
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>病人号</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.patientNo">
           </div>
         </div>
         <div class="form-row">
@@ -57,15 +57,15 @@
             <label>性别（选填）</label>
             <div class="radio-group">
               <label class="radio-item">
-                <input type="radio" name="patient-gender" value="男">
+                <input type="radio" name="patient-gender" value="男" v-model="form.patientGender">
                 <span>男</span>
               </label>
               <label class="radio-item">
-                <input type="radio" name="patient-gender" value="女">
+                <input type="radio" name="patient-gender" value="女" v-model="form.patientGender">
                 <span>女</span>
               </label>
               <label class="radio-item">
-                <input type="radio" name="patient-gender" value="保密">
+                <input type="radio" name="patient-gender" value="保密" v-model="form.patientGender">
                 <span>保密</span>
               </label>
             </div>
@@ -74,14 +74,14 @@
         <div class="form-row">
           <div class="form-item">
             <label>联系方式</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.patientContact">
             <div class="input-hint">输入后点击回车保存，最多输入3个</div>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>邮箱/地址</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.patientEmail">
           </div>
         </div>
       </div>
@@ -91,15 +91,20 @@
         <div class="form-row">
           <div class="form-item required">
             <label>与患者关系</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.relation">
               <option value="">请选择</option>
+              <option value="本人">本人</option>
+              <option value="父母">父母</option>
+              <option value="配偶">配偶</option>
+              <option value="子女">子女</option>
+              <option value="其他">其他</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>姓名</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.feedbackName">
           </div>
         </div>
         <div class="form-row">
@@ -120,15 +125,15 @@
             <label>性别（选填）</label>
             <div class="radio-group">
               <label class="radio-item">
-                <input type="radio" name="feedback-gender" value="男">
+                <input type="radio" name="feedback-gender" value="男" v-model="form.feedbackGender">
                 <span>男</span>
               </label>
               <label class="radio-item">
-                <input type="radio" name="feedback-gender" value="女">
+                <input type="radio" name="feedback-gender" value="女" v-model="form.feedbackGender">
                 <span>女</span>
               </label>
               <label class="radio-item">
-                <input type="radio" name="feedback-gender" value="保密">
+                <input type="radio" name="feedback-gender" value="保密" v-model="form.feedbackGender">
                 <span>保密</span>
               </label>
             </div>
@@ -137,14 +142,14 @@
         <div class="form-row">
           <div class="form-item">
             <label>联系方式</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.feedbackContact">
             <div class="input-hint">输入后点击回车保存，最多输入3个</div>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>邮箱/地址</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <input type="text" placeholder="请点击输入" class="form-input" v-model="form.feedbackEmail">
           </div>
         </div>
       </div>
@@ -154,39 +159,51 @@
         <div class="form-row">
           <div class="form-item required">
             <label>受理组</label>
-            <select class="form-select">
-              <option value="">测试服务组</option>
+            <select class="form-select" v-model="form.acceptGroup">
+              <option value="">请选择</option>
+              <option value="测试服务组">测试服务组</option>
+              <option value="投诉管理组">投诉管理组</option>
+              <option value="医务管理组">医务管理组</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>受理人</label>
-            <select class="form-select">
-              <option value="">付世平</option>
+            <select class="form-select" v-model="form.acceptPerson">
+              <option value="">请选择</option>
+              <option value="付世平">付世平</option>
+              <option value="李晓明">李晓明</option>
+              <option value="王芳">王芳</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>案件类型</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.caseType">
               <option value="">请选择</option>
+              <option value="投诉">投诉</option>
+              <option value="表扬">表扬</option>
+              <option value="建议">建议</option>
+              <option value="咨询">咨询</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>回复类型</label>
-            <select class="form-select">
-              <option value="">无需回复反馈人</option>
+            <select class="form-select" v-model="form.replyType">
+              <option value="">请选择</option>
+              <option value="无需回复反馈人">无需回复反馈人</option>
+              <option value="需回复反馈人">需回复反馈人</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>受理日期</label>
-            <input type="text" placeholder="请选择日期" class="form-input date-input">
+            <input type="text" placeholder="请选择日期: yyyy-MM-dd" class="form-input date-input" v-model="form.acceptDate">
           </div>
         </div>
       </div>
@@ -196,40 +213,55 @@
         <div class="form-row">
           <div class="form-item required">
             <label>涉及环节</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.link">
               <option value="">请选择涉及环节</option>
+              <option value="临床">临床</option>
+              <option value="医技">医技</option>
+              <option value="护理">护理</option>
+              <option value="行政">行政</option>
+              <option value="后勤">后勤</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>原因</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.reason">
               <option value="">请选择</option>
+              <option value="服务态度">服务态度</option>
+              <option value="医疗质量">医疗质量</option>
+              <option value="就医流程">就医流程</option>
+              <option value="环境卫生">环境卫生</option>
+              <option value="其他">其他</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>诉求</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.appeal">
               <option value="">请选择</option>
+              <option value="致歉">致歉</option>
+              <option value="解释说明">解释说明</option>
+              <option value="整改">整改</option>
+              <option value="赔偿">赔偿</option>
+              <option value="其他">其他</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>反馈时间</label>
-            <input type="text" placeholder="请选择日期: yyyy-MM-dd" class="form-input date-input">
+            <input type="text" placeholder="请选择日期: yyyy-MM-dd" class="form-input date-input" v-model="form.feedbackTime">
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>反馈内容</label>
-            <textarea placeholder="请点击输入" class="form-textarea" rows="6"></textarea>
+            <textarea placeholder="请点击输入" class="form-textarea" rows="6" maxlength="2000" v-model="form.feedbackContent"></textarea>
             <div class="textarea-footer">
-              <span class="word-count">0/2000</span>
-              <button class="btn-add">+ 添加</button>
+              <span class="word-count">{{ (form.feedbackContent || '').length }}/2000</span>
+              <button class="btn-add" type="button">+ 添加</button>
             </div>
           </div>
         </div>
@@ -240,39 +272,58 @@
         <div class="form-row">
           <div class="form-item required">
             <label>反馈方式</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.feedbackMethod">
               <option value="">请选择</option>
+              <option value="来电">来电</option>
+              <option value="来访">来访</option>
+              <option value="来函">来函</option>
+              <option value="网络">网络</option>
+              <option value="其他">其他</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>涉及科室</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.department">
               <option value="">请选择</option>
+              <option value="服务测试">服务测试</option>
+              <option value="门诊">门诊</option>
+              <option value="内科">内科</option>
+              <option value="外科">外科</option>
+              <option value="财务科">财务科</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item required">
             <label>科室类别</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.deptCategory">
               <option value="">请选择</option>
+              <option value="门诊">门诊</option>
+              <option value="急诊">急诊</option>
+              <option value="住院">住院</option>
+              <option value="医技">医技</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>涉及人员</label>
-            <select class="form-select">
+            <select class="form-select" v-model="form.personnel">
               <option value="">请选择</option>
+              <option value="医生">医生</option>
+              <option value="护士">护士</option>
+              <option value="医技人员">医技人员</option>
+              <option value="后勤人员">后勤人员</option>
+              <option value="其他">其他</option>
             </select>
           </div>
         </div>
         <div class="form-row">
           <div class="form-item">
             <label>自定义涉及人员</label>
-            <input type="text" placeholder="请填写自定义涉及对象，输入后点击回车保存" class="form-input">
+            <input type="text" placeholder="请填写自定义涉及对象，输入后点击回车保存" class="form-input" v-model="form.customPersonnel">
           </div>
         </div>
       </div>
@@ -401,39 +452,39 @@
           <div class="form-item">
             <div class="checkbox-group">
               <label class="checkbox-item">
-                <input type="checkbox" value="转诊">
+                <input type="checkbox" value="转诊" v-model="form.results">
                 <span>转诊</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="病历质量改进">
+                <input type="checkbox" value="病历质量改进" v-model="form.results">
                 <span>病历质量改进</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="持续质量努力">
+                <input type="checkbox" value="持续质量努力" v-model="form.results">
                 <span>持续质量努力</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="有出现过医疗暴力">
+                <input type="checkbox" value="有出现过医疗暴力" v-model="form.results">
                 <span>有出现过医疗暴力</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="纠纷处理">
+                <input type="checkbox" value="纠纷处理" v-model="form.results">
                 <span>纠纷处理</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="经济损失">
+                <input type="checkbox" value="经济损失" v-model="form.results">
                 <span>经济损失</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="需进行鉴定">
+                <input type="checkbox" value="需进行鉴定" v-model="form.results">
                 <span>需进行鉴定</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="存在行政处罚">
+                <input type="checkbox" value="存在行政处罚" v-model="form.results">
                 <span>存在行政处罚</span>
               </label>
               <label class="checkbox-item">
-                <input type="checkbox" value="其他处理结果">
+                <input type="checkbox" value="其他处理结果" v-model="form.results">
                 <span>其他处理结果</span>
               </label>
             </div>
@@ -488,9 +539,10 @@
     </div>
 
     <div class="form-actions">
-      <button class="btn btn-primary">生成案件</button>
-      <button class="btn btn-outline">直接归档</button>
-      <button class="btn btn-outline">保存为草稿</button>
+      <button class="btn btn-primary" @click="submitCase(isEdit ? '' : '跟进中')">{{ isEdit ? '保存修改' : '生成案件' }}</button>
+      <button class="btn btn-outline" v-if="!isEdit" @click="submitCase('已结案')">直接归档</button>
+      <button class="btn btn-outline" v-if="!isEdit" @click="saveDraft">保存为草稿</button>
+      <button class="btn btn-outline" v-else @click="goBackToDetail">取消</button>
     </div>
 
     <div class="sidebar-nav">
@@ -508,12 +560,58 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { toMonths, splitMonths } from '../../utils/age'
+import { getCase, saveCase, generateCaseNo, formatDateTime } from '../../utils/caseStore'
+
+const router = useRouter()
+const route = useRoute()
+
+// 路由为 /process-cases/edit/:id 时进入编辑模式
+const isEdit = computed(() => route.name === 'processCasesEdit')
+const editCaseNo = computed(() => route.params.id || route.query.id || '')
+const DRAFT_KEY = 'process_cases_add_draft'
 
 const activeSection = ref('section-1')
 const autoSaveTimer = ref(null)
 const lastSaveTime = ref('')
-const formData = ref({})
+
+// 案件表单（受控）
+const form = reactive({
+  // 患者信息
+  patientName: '',
+  patientNo: '',
+  patientGender: '',
+  patientContact: '',
+  patientEmail: '',
+  // 反馈人信息
+  relation: '',
+  feedbackName: '',
+  feedbackGender: '',
+  feedbackContact: '',
+  feedbackEmail: '',
+  // 受理信息
+  acceptGroup: '',
+  acceptPerson: '',
+  caseType: '',
+  replyType: '',
+  acceptDate: '',
+  // 原因及其诉求
+  link: '',
+  reason: '',
+  appeal: '',
+  feedbackTime: '',
+  feedbackContent: '',
+  // 反馈方式与涉及人员
+  feedbackMethod: '',
+  department: '',
+  deptCategory: '',
+  personnel: '',
+  customPersonnel: '',
+  // 处理结果
+  results: []
+})
 
 // 年龄：岁 + 月（月 0-11），提交时用 toMonths() 换算为 ageMonths（唯一真值）
 const patientAge = ref({ years: '', months: 0 })
@@ -638,28 +736,27 @@ const handleScroll = () => {
   }
 }
 
-// 收集所有表单数据
-const collectFormData = () => {
-  const inputs = document.querySelectorAll('.form-input, .form-select, .form-textarea')
-  const data = {}
-  inputs.forEach(input => {
-    if (input.name) {
-      data[input.name] = input.value
-    }
-  })
-  return data
-}
+const clonePlain = (val) => JSON.parse(JSON.stringify(val))
 
-// 保存到本地存储
+// 保存草稿（表单状态整体序列化，便于恢复）
 const saveToLocalStorage = () => {
+  if (isEdit.value) return
   const data = {
-    formData: collectFormData(),
-    lastSaveTime: new Date().toLocaleString('zh-CN'),
+    form: clonePlain(form),
+    patientAge: { ...patientAge.value },
+    feedbackAge: { ...feedbackAge.value },
+    medicalRecords: clonePlain(medicalRecords.value),
+    followupRecords: clonePlain(followupRecords.value),
+    lastSaveTime: formatDateTime(),
     caseType: 'process-cases-add'
   }
-  localStorage.setItem('process_cases_add_draft', JSON.stringify(data))
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(data))
+  } catch (e) {
+    // 忽略存储异常
+  }
   lastSaveTime.value = data.lastSaveTime
-  
+
   // 显示保存提示
   const saveTip = document.getElementById('auto-save-tip')
   if (saveTip) {
@@ -670,35 +767,38 @@ const saveToLocalStorage = () => {
   }
 }
 
-// 从本地存储恢复数据
+// 从本地存储恢复草稿
 const loadFromLocalStorage = () => {
-  const saved = localStorage.getItem('process_cases_add_draft')
-  if (saved) {
-    try {
-      const data = JSON.parse(saved)
-      if (data.formData) {
-        // 恢复表单数据
-        Object.keys(data.formData).forEach(key => {
-          const input = document.querySelector(`[name="${key}"]`)
-          if (input) {
-            input.value = data.formData[key]
-          }
-        })
+  if (isEdit.value) return false
+  const saved = localStorage.getItem(DRAFT_KEY)
+  if (!saved) return false
+  try {
+    const data = JSON.parse(saved)
+    if (!data.form) return false
+    Object.keys(form).forEach(key => {
+      if (data.form[key] !== undefined && data.form[key] !== null) {
+        form[key] = data.form[key]
       }
-      if (data.lastSaveTime) {
-        lastSaveTime.value = data.lastSaveTime
-      }
-      return true
-    } catch (e) {
-      console.error('加载保存数据失败:', e)
+    })
+    if (data.patientAge) patientAge.value = { years: data.patientAge.years ?? '', months: Number(data.patientAge.months) || 0 }
+    if (data.feedbackAge) feedbackAge.value = { years: data.feedbackAge.years ?? '', months: Number(data.feedbackAge.months) || 0 }
+    if (Array.isArray(data.medicalRecords)) medicalRecords.value = data.medicalRecords
+    if (data.followupRecords) {
+      Object.keys(followupRecords.value).forEach(key => {
+        followupRecords.value[key] = Array.isArray(data.followupRecords[key]) ? data.followupRecords[key] : []
+      })
     }
+    if (data.lastSaveTime) lastSaveTime.value = data.lastSaveTime
+    return true
+  } catch (e) {
+    console.error('加载保存数据失败:', e)
   }
   return false
 }
 
 // 清除本地存储
 const clearLocalStorage = () => {
-  localStorage.removeItem('process_cases_add_draft')
+  localStorage.removeItem(DRAFT_KEY)
 }
 
 // 自动保存定时器
@@ -714,6 +814,12 @@ const manualSave = () => {
   alert('保存成功')
 }
 
+// 保存为草稿（按钮）
+const saveDraft = () => {
+  saveToLocalStorage()
+  alert('草稿保存成功')
+}
+
 // 清除草稿
 const clearDraft = () => {
   if (confirm('确定要清除已保存的草稿吗？')) {
@@ -723,10 +829,174 @@ const clearDraft = () => {
   }
 }
 
+// 编辑模式：回填已保存的案件数据；原型内置案件首次编辑时用详情页默认值兜底
+const loadEditCase = () => {
+  const data = getCase(editCaseNo.value) || {
+    patient: { name: '匿名（电话139F015B2）', patientNo: 'F015T2', ageMonths: null, gender: '保密', contact: '139F015B2', emailAddress: '' },
+    feedback: { relation: '父母', name: '匿名（电话139F015B2）', ageMonths: null, gender: '保密', contact: '', emailAddress: '' },
+    accept: { acceptGroup: '测试服务组', acceptPerson: '付世平', caseType: '建议', replyType: '无需回复反馈人', acceptDate: '2026-07-30 15:12:53' },
+    reason: { links: ['临床'], reason: '医疗质量', appeal: '整改', summary: '2026-07-30: 【满意度闭环案件】综合评分1.67分，患者反馈医生态度需改善 涉及科室: 服务测试' },
+    involve: { feedbackMethod: '来电', department: '服务测试', deptCategory: '门诊', personnel: '医生', customPersonnel: '' },
+    feedbackTime: '2026-07-30',
+    medicalRecords: [],
+    followupRecords: {},
+    results: []
+  }
+  form.patientName = data.patient?.name || ''
+  form.patientNo = data.patient?.patientNo || ''
+  form.patientGender = data.patient?.gender || ''
+  form.patientContact = data.patient?.contact === '-' ? '' : (data.patient?.contact || '')
+  form.patientEmail = data.patient?.emailAddress === '-' ? '' : (data.patient?.emailAddress || '')
+  form.relation = data.feedback?.relation || ''
+  form.feedbackName = data.feedback?.name || ''
+  form.feedbackGender = data.feedback?.gender || ''
+  form.feedbackContact = data.feedback?.contact === '-' ? '' : (data.feedback?.contact || '')
+  form.feedbackEmail = data.feedback?.emailAddress === '-' ? '' : (data.feedback?.emailAddress || '')
+  form.acceptGroup = data.accept?.acceptGroup || ''
+  form.acceptPerson = data.accept?.acceptPerson || ''
+  form.caseType = data.accept?.caseType || ''
+  form.replyType = data.accept?.replyType || ''
+  form.acceptDate = data.accept?.acceptDate || ''
+  form.link = data.reason?.links?.[0] || ''
+  form.reason = data.reason?.reason || ''
+  form.appeal = data.reason?.appeal === '-' ? '' : (data.reason?.appeal || '')
+  form.feedbackTime = data.feedbackTime || ''
+  form.feedbackContent = data.reason?.summary || ''
+  form.feedbackMethod = data.involve?.feedbackMethod || ''
+  form.department = data.involve?.department || ''
+  form.deptCategory = data.involve?.deptCategory || ''
+  form.personnel = data.involve?.personnel === '-' ? '' : (data.involve?.personnel || '')
+  form.customPersonnel = data.involve?.customPersonnel === '-' ? '' : (data.involve?.customPersonnel || '')
+  form.results = Array.isArray(data.results) ? [...data.results] : []
+
+  const p = splitMonths(data.patient?.ageMonths)
+  patientAge.value = p ? { years: p.years, months: p.months } : { years: '', months: 0 }
+  const f = splitMonths(data.feedback?.ageMonths)
+  feedbackAge.value = f ? { years: f.years, months: f.months } : { years: '', months: 0 }
+
+  medicalRecords.value = Array.isArray(data.medicalRecords) ? clonePlain(data.medicalRecords) : []
+  Object.keys(followupRecords.value).forEach(key => {
+    followupRecords.value[key] = Array.isArray(data.followupRecords?.[key]) ? clonePlain(data.followupRecords[key]) : []
+  })
+}
+
+// 年龄校验：未填写返回 null；填写非法返回 error
+const resolveAgeMonths = (ageRef, label) => {
+  const rawYears = ageRef.value.years
+  const rawMonths = Number(ageRef.value.months) || 0
+  if (rawYears === '' || rawYears === null || rawYears === undefined) {
+    if (rawMonths > 0) return { error: `${label}：请输入岁数（0–150）` }
+    return { value: null }
+  }
+  const months = toMonths(rawYears, rawMonths)
+  if (!months) return { error: `${label}：请输入有效的年龄（岁 0–150，月 0–11，不能为 0 岁 0 个月）` }
+  return { value: months }
+}
+
+// 生成案件 / 直接归档 / 保存修改
+const submitCase = (status) => {
+  const missing = []
+  if (!String(form.patientName).trim()) missing.push('患者姓名')
+  if (!String(form.patientNo).trim()) missing.push('病人号')
+  if (!form.relation) missing.push('反馈人与患者关系')
+  if (!String(form.feedbackName).trim()) missing.push('反馈人姓名')
+  if (!form.acceptGroup) missing.push('受理组')
+  if (!form.acceptPerson) missing.push('受理人')
+  if (!form.caseType) missing.push('案件类型')
+  if (!form.replyType) missing.push('回复类型')
+  if (!form.link) missing.push('涉及环节')
+  if (!form.reason) missing.push('原因')
+  if (!String(form.feedbackTime).trim()) missing.push('反馈时间')
+  if (!String(form.feedbackContent).trim()) missing.push('反馈内容')
+  if (!form.feedbackMethod) missing.push('反馈方式')
+  if (!form.department) missing.push('涉及科室')
+  if (!form.deptCategory) missing.push('科室类别')
+  if (missing.length > 0) {
+    alert('请填写以下必填项：\n' + missing.join('、'))
+    return
+  }
+
+  const patientAgeResult = resolveAgeMonths(patientAge, '患者年龄')
+  if (patientAgeResult.error) { alert(patientAgeResult.error); return }
+  const feedbackAgeResult = resolveAgeMonths(feedbackAge, '反馈人年龄')
+  if (feedbackAgeResult.error) { alert(feedbackAgeResult.error); return }
+
+  const existing = isEdit.value ? getCase(editCaseNo.value) : null
+  const now = formatDateTime()
+  const caseNo = isEdit.value ? (editCaseNo.value || existing?.caseNo || generateCaseNo()) : generateCaseNo()
+  const record = {
+    caseNo,
+    creator: existing?.creator || '付世平',
+    acceptTime: existing?.acceptTime || now,
+    createdAt: existing?.createdAt || now,
+    status: isEdit.value ? (existing?.status || '跟进中') : (status || '跟进中'),
+    patient: {
+      name: String(form.patientName).trim(),
+      patientNo: String(form.patientNo).trim(),
+      ageMonths: patientAgeResult.value,
+      gender: form.patientGender || '保密',
+      contact: String(form.patientContact).trim() || '-',
+      emailAddress: String(form.patientEmail).trim() || '-'
+    },
+    feedback: {
+      relation: form.relation,
+      name: String(form.feedbackName).trim(),
+      ageMonths: feedbackAgeResult.value,
+      gender: form.feedbackGender || '保密',
+      contact: String(form.feedbackContact).trim() || '-',
+      emailAddress: String(form.feedbackEmail).trim() || '-'
+    },
+    accept: {
+      acceptGroup: form.acceptGroup,
+      acceptPerson: form.acceptPerson,
+      caseType: form.caseType,
+      replyType: form.replyType,
+      replyDate: existing?.accept?.replyDate || '-',
+      acceptDate: String(form.acceptDate).trim() || (existing?.accept?.acceptDate || now)
+    },
+    reason: {
+      links: form.link ? [form.link] : [],
+      reason: form.reason,
+      appeal: form.appeal || '-',
+      summary: String(form.feedbackContent).trim()
+    },
+    involve: {
+      feedbackMethod: form.feedbackMethod,
+      department: form.department,
+      deptCategory: form.deptCategory,
+      personnel: form.personnel || '-',
+      customPersonnel: String(form.customPersonnel).trim() || '-'
+    },
+    feedbackTime: String(form.feedbackTime).trim(),
+    medicalRecords: clonePlain(medicalRecords.value),
+    followupRecords: clonePlain(followupRecords.value),
+    results: [...form.results]
+  }
+  saveCase(record)
+  if (!isEdit.value) {
+    clearLocalStorage()
+    lastSaveTime.value = ''
+  }
+  router.push(`/process-cases/detail/${caseNo}`)
+}
+
+// 编辑模式取消：返回详情
+const goBackToDetail = () => {
+  if (editCaseNo.value) {
+    router.push(`/process-cases/detail/${editCaseNo.value}`)
+  } else {
+    router.back()
+  }
+}
+
 onMounted(() => {
   window.addEventListener('scroll', handleScroll)
-  loadFromLocalStorage()
-  startAutoSave()
+  if (isEdit.value) {
+    loadEditCase()
+  } else {
+    loadFromLocalStorage()
+    startAutoSave()
+  }
 })
 
 onUnmounted(() => {

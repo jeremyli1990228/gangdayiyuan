@@ -114,6 +114,10 @@
               <th>姓名</th>
               <td>{{ feedbackPerson.name }}</td>
             </tr>
+            <tr>
+              <th>年龄</th>
+              <td>{{ formatAge(toAgeMonths(feedbackPerson), '-') }}</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -214,19 +218,38 @@
       <!-- 病历摘要 -->
       <div class="info-card">
         <div class="info-card-title">病历摘要</div>
-        <div class="empty-placeholder">暂无内容</div>
+        <template v-if="medicalRecords.length">
+          <div class="record-block" v-for="(rec, idx) in medicalRecords" :key="rec.id || idx">
+            <div class="record-block-head">{{ rec.date || '未填写日期' }}</div>
+            <div class="record-block-body">{{ rec.description || '-' }}</div>
+          </div>
+        </template>
+        <div class="empty-placeholder" v-else>暂无内容</div>
       </div>
 
       <!-- 跟进记录 -->
       <div class="info-card">
         <div class="info-card-title">跟进记录</div>
-        <div class="empty-placeholder">暂无内容</div>
+        <template v-if="followupList.length">
+          <div class="record-block" v-for="(rec, idx) in followupList" :key="idx">
+            <div class="record-block-head">
+              <span class="link-tag">{{ rec.moduleLabel }}</span>
+              <span>{{ rec.type || '-' }}</span>
+              <span class="record-date">{{ rec.date || '-' }}</span>
+            </div>
+            <div class="record-block-body">{{ rec.description || '-' }}</div>
+          </div>
+        </template>
+        <div class="empty-placeholder" v-else>暂无内容</div>
       </div>
 
       <!-- 处理结果 -->
       <div class="info-card">
         <div class="info-card-title">处理结果</div>
-        <div class="empty-placeholder">暂无内容</div>
+        <div v-if="resultTags.length">
+          <span class="link-tag" v-for="(tag, idx) in resultTags" :key="idx">{{ tag }}</span>
+        </div>
+        <div class="empty-placeholder" v-else>暂无内容</div>
       </div>
 
       <!-- 底部按钮 -->
@@ -376,10 +399,12 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { formatAge, toAgeMonths } from '../../utils/age'
+import { getCase } from '../../utils/caseStore'
 
 const route = useRoute()
+const router = useRouter()
 
 // 模块基础定义
 const ALL_MODULES = [
@@ -473,6 +498,35 @@ const involveInfo = ref({
   customPersonnel: ''
 })
 
+const medicalRecords = ref([])
+const resultTags = ref([])
+const followupData = ref({
+  complaint: [],
+  petition: [],
+  claim: [],
+  investigation: []
+})
+
+const MODULE_LABELS = {
+  complaint: '投诉',
+  petition: '信访',
+  claim: '理赔',
+  investigation: '行政调查'
+}
+
+// 跟进记录扁平化展示（仅展示已填写的记录）
+const followupList = computed(() => {
+  const list = []
+  Object.keys(followupData.value).forEach(key => {
+    (followupData.value[key] || []).forEach(rec => {
+      if (rec && (rec.type || rec.date || rec.description)) {
+        list.push({ ...rec, moduleLabel: MODULE_LABELS[key] || key })
+      }
+    })
+  })
+  return list
+})
+
 const openInfoDrawer = ref(false)
 
 const drawerForm = ref({
@@ -510,12 +564,79 @@ const onSubmitDrawer = () => {
 }
 
 const onEditCase = () => {
-  alert('跳转至案件编辑页')
+  router.push(`/process-cases/edit/${caseInfo.value.caseNo}`)
+}
+
+// 用本地保存的案件数据覆盖详情展示
+const applyStoredCase = (c) => {
+  caseInfo.value = {
+    caseNo: c.caseNo,
+    creator: c.creator || '付世平',
+    acceptTime: c.acceptTime || c.accept?.acceptDate || '-'
+  }
+  patientInfo.value = {
+    name: c.patient?.name || '-',
+    patientNo: c.patient?.patientNo || '-',
+    ageMonths: c.patient?.ageMonths ?? null,
+    gender: c.patient?.gender || '-',
+    contact: c.patient?.contact || '-',
+    emailAddress: c.patient?.emailAddress || '-'
+  }
+  feedbackPerson.value = {
+    relation: c.feedback?.relation || '-',
+    name: c.feedback?.name || '-',
+    ageMonths: c.feedback?.ageMonths ?? null
+  }
+  acceptInfo.value = {
+    acceptGroup: c.accept?.acceptGroup || '-',
+    acceptPerson: c.accept?.acceptPerson || '-',
+    caseType: c.accept?.caseType || '-',
+    replyType: c.accept?.replyType || '-',
+    replyDate: c.accept?.replyDate || '-',
+    acceptDate: c.accept?.acceptDate || '-'
+  }
+  reasonAppeal.value = {
+    links: c.reason?.links || [],
+    reason: c.reason?.reason || '-',
+    appeal: c.reason?.appeal || '-',
+    summary: c.reason?.summary || '-'
+  }
+  involveInfo.value = {
+    feedbackMethod: c.involve?.feedbackMethod || '-',
+    department: c.involve?.department || '-',
+    deptCategory: c.involve?.deptCategory || '-',
+    personnel: c.involve?.personnel || '-',
+    customPersonnel: c.involve?.customPersonnel || '-'
+  }
+  medicalRecords.value = Array.isArray(c.medicalRecords) ? c.medicalRecords : []
+  followupData.value = {
+    complaint: [],
+    petition: [],
+    claim: [],
+    investigation: [],
+    ...(c.followupRecords || {})
+  }
+  resultTags.value = Array.isArray(c.results) ? c.results : []
+  if (c.status === '已结案') {
+    progressSteps.value = [
+      { label: '创建案件', status: 'done', time: c.createdAt || c.acceptTime },
+      { label: '跟进中', status: 'done', time: '' },
+      { label: '审批中', status: 'done', time: '' },
+      { label: '已结案', status: 'done', time: c.updatedAt || c.acceptTime }
+    ]
+  }
 }
 
 onMounted(() => {
   const id = route.params.id || route.query.id
-  if (id) caseInfo.value.caseNo = id
+  if (id) {
+    const stored = getCase(id)
+    if (stored) {
+      applyStoredCase(stored)
+    } else {
+      caseInfo.value.caseNo = id
+    }
+  }
 })
 </script>
 
@@ -820,10 +941,42 @@ onMounted(() => {
   padding: 12px 0;
 }
 
+.record-block {
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}
+
+.record-block:last-child {
+  margin-bottom: 0;
+}
+
+.record-block-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.record-date {
+  color: #999;
+}
+
+.record-block-body {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
 /* 底部操作栏 */
 .detail-footer {
   position: fixed;
-  left: 0;
+  left: 220px;
   right: 0;
   bottom: 0;
   background: #fff;
@@ -833,7 +986,6 @@ onMounted(() => {
   justify-content: flex-start;
   gap: 12px;
   z-index: 15;
-  padding-left: calc(50% - 720px + 24px);
 }
 
 .footer-btn {
@@ -1187,6 +1339,6 @@ onMounted(() => {
   .progress-stepper { margin: 0 0 24px 0; }
   .progress-meta { flex-direction: column; gap: 8px; }
   .info-drawer { width: 100%; }
-  .detail-footer { padding-left: 24px; }
+  .detail-footer { left: 0; padding-left: 24px; }
 }
 </style>

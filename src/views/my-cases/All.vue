@@ -152,7 +152,7 @@
           </div>
           <div class="table-cell" style="width: 50px;">{{ (currentPage - 1) * pageSize + index + 1 }}</div>
           <div class="table-cell" style="width: 150px;">
-            <span class="case-number">{{ item.caseNumber }}</span>
+            <router-link :to="`/process-cases/detail/${item.caseNumber}`" class="case-number case-no-link">{{ item.caseNumber }}</router-link>
           </div>
           <div class="table-cell" style="width: 100px;">{{ item.patientName }}</div>
           <div class="table-cell" style="width: 100px;">{{ item.feedbackPerson }}</div>
@@ -646,6 +646,11 @@ const jumpToPage = () => {
 .case-number {
   color: #1890ff;
   cursor: pointer;
+  text-decoration: none;
+}
+
+.case-number:hover {
+  text-decoration: underline;
 }
 
 .status-tag {
