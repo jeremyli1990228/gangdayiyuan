@@ -160,7 +160,15 @@
 
         <div class="form-item required">
           <label class="form-label">年龄</label>
-          <input type="number" class="form-input" v-model="formData.age" placeholder="请输入年龄" min="0" max="150">
+          <div class="age-group">
+            <input type="number" class="form-input age-years" v-model.number="formData.ageYears" placeholder="岁" min="0" max="150">
+            <span class="age-unit">岁</span>
+            <select class="form-input age-months" v-model.number="formData.ageMonth">
+              <option v-for="m in 12" :key="m - 1" :value="m - 1">{{ m - 1 }}</option>
+            </select>
+            <span class="age-unit">个月</span>
+          </div>
+          <div class="age-hint">不满 1 岁请填 0 岁 + 月数（月 0–11），如 3岁8个月</div>
         </div>
       </div>
     </div>
@@ -220,6 +228,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { toMonths } from '../../utils/age'
 
 const router = useRouter()
 const route = useRoute()
@@ -266,7 +275,8 @@ const formData = ref({
   phone: '',
   verifyCode: '',
   gender: '',
-  age: ''
+  ageYears: '',
+  ageMonth: 0
 })
 
 const tempType = ref({
@@ -973,9 +983,10 @@ const submitForm = () => {
     return
   }
 
-  // 年龄必填校验
-  if (!formData.value.age) {
-    alert('请输入年龄')
+  // 年龄校验：岁 + 月换算为月龄（唯一真值），不允许 0 岁 0 个月
+  const ageMonths = toMonths(formData.value.ageYears, formData.value.ageMonth)
+  if (!ageMonths) {
+    alert('请输入有效的年龄（岁 0–150，月 0–11，不能为 0 岁 0 个月）')
     return
   }
 
@@ -989,7 +1000,12 @@ const submitForm = () => {
   // 构建完整的提交数据，包含患者信息关联
   const submitData = {
     patientInfo: patientInfo.value,
-    complaintInfo: formData.value,
+    // 月龄为年龄唯一真值，age 保留兼容（向下取整岁）
+    complaintInfo: {
+      ...formData.value,
+      ageMonths,
+      age: Math.floor(ageMonths / 12)
+    },
     submitTime: new Date().toISOString(),
     source: 'mobile_h5'
   }
@@ -1477,5 +1493,33 @@ const goBack = () => {
   font-size: 14px;
   margin-top: 24px;
   cursor: pointer;
+}
+
+.age-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.age-group .age-years {
+  width: 80px;
+  text-align: center;
+}
+
+.age-group .age-months {
+  width: 72px;
+  padding: 0 6px;
+}
+
+.age-unit {
+  font-size: 14px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.age-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #999;
 }
 </style>

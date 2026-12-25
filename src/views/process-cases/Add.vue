@@ -42,7 +42,14 @@
         <div class="form-row">
           <div class="form-item">
             <label>年龄</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <div class="age-group">
+              <input type="number" placeholder="岁" class="form-input age-years" min="0" max="150" v-model.number="patientAge.years">
+              <span class="age-unit">岁</span>
+              <select class="form-select age-months" v-model.number="patientAge.months">
+                <option v-for="m in 12" :key="m - 1" :value="m - 1">{{ m - 1 }}</option>
+              </select>
+              <span class="age-unit">个月</span>
+            </div>
           </div>
         </div>
         <div class="form-row">
@@ -98,7 +105,14 @@
         <div class="form-row">
           <div class="form-item">
             <label>年龄</label>
-            <input type="text" placeholder="请点击输入" class="form-input">
+            <div class="age-group">
+              <input type="number" placeholder="岁" class="form-input age-years" min="0" max="150" v-model.number="feedbackAge.years">
+              <span class="age-unit">岁</span>
+              <select class="form-select age-months" v-model.number="feedbackAge.months">
+                <option v-for="m in 12" :key="m - 1" :value="m - 1">{{ m - 1 }}</option>
+              </select>
+              <span class="age-unit">个月</span>
+            </div>
           </div>
         </div>
         <div class="form-row">
@@ -500,6 +514,10 @@ const activeSection = ref('section-1')
 const autoSaveTimer = ref(null)
 const lastSaveTime = ref('')
 const formData = ref({})
+
+// 年龄：岁 + 月（月 0-11），提交时用 toMonths() 换算为 ageMonths（唯一真值）
+const patientAge = ref({ years: '', months: 0 })
+const feedbackAge = ref({ years: '', months: 0 })
 
 // 病历摘要
 const medicalRecords = ref([])
@@ -1391,5 +1409,27 @@ onUnmounted(() => {
 /* 病历摘要中的 textarea-footer 左对齐字数 */
 .medical-record-item .textarea-footer {
   justify-content: space-between;
+}
+
+/* 年龄：岁 + 月 */
+.age-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.age-group .age-years {
+  width: 80px;
+  text-align: center;
+}
+
+.age-group .age-months {
+  width: 72px;
+}
+
+.age-group .age-unit {
+  font-size: 14px;
+  color: #666;
+  white-space: nowrap;
 }
 </style>

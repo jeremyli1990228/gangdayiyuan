@@ -83,7 +83,7 @@
             </tr>
             <tr>
               <th>年龄</th>
-              <td>{{ patientInfo.age }}</td>
+              <td>{{ formatAge(toAgeMonths(patientInfo), '-') }}</td>
             </tr>
             <tr>
               <th>性别</th>
@@ -377,6 +377,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { formatAge, toAgeMonths } from '../../utils/age'
 
 const route = useRoute()
 

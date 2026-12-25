@@ -1612,6 +1612,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { AGE_BUCKETS, UNKNOWN_AGE_LABEL } from '../../utils/age'
 
 const goBack = () => { window.history.back() }
 const activeTime = ref('month')
@@ -1790,12 +1791,16 @@ const visitTypeBarData = computed(() => {
   }))
 })
 
-// 年龄分布
+// 年龄分布：分桶统一取自 utils/age 的 AGE_BUCKETS（左闭右开 [min,max)），未提供/非法归「未知」
+// 口径：按完整岁向下取整，如 3岁8个月 → 3岁 → 0-17岁；17岁11个月仍属 0-17岁，18岁整才进 18-30岁
 const ageDistribution = ref([
-  { name: '0-18岁', count: 112 }, { name: '18-30岁', count: 248 },
-  { name: '30-40岁', count: 312 }, { name: '40-50岁', count: 268 },
-  { name: '50-60岁', count: 186 }, { name: '60岁以上', count: 122 }
+  ...AGE_BUCKETS.map(b => ({ name: b.label, count: 0 })),
+  { name: UNKNOWN_AGE_LABEL, count: 0 }
 ])
+
+// 各档投诉量（mock 数据，实际由案件明细按 getAgeBucket(ageMonths) 聚合得到）
+const ageBucketCounts = { '0-17岁': 112, '18-30岁': 248, '31-50岁': 312, '51-64岁': 186, '65岁以上': 122, [UNKNOWN_AGE_LABEL]: 25 }
+ageDistribution.value.forEach(d => { d.count = ageBucketCounts[d.name] || 0 })
 
 const ageBarData = computed(() => {
   const max = 320, yB = 180, yT = 20, scale = (yB - yT) / max

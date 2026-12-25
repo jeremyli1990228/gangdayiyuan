@@ -74,7 +74,7 @@
               <div class="table-cell" style="width: 120px;">{{ item.admissionNo }}</div>
               <div class="table-cell" style="width: 100px;">{{ item.name }}</div>
               <div class="table-cell" style="width: 80px;">{{ item.gender }}</div>
-              <div class="table-cell" style="width: 80px;">{{ item.age }}</div>
+              <div class="table-cell" style="width: 80px;">{{ formatAge(toAgeMonths(item), '-') }}</div>
               <div class="table-cell" style="width: 150px;">{{ item.phone }}</div>
               <div class="table-cell" style="width: 150px;">{{ item.dept }}</div>
               <div class="table-cell" style="width: 120px;">{{ item.bedNo }}</div>
@@ -122,6 +122,7 @@
 
 <script setup>
 import { ref, computed, reactive } from 'vue'
+import { formatAge, toAgeMonths } from '../../utils/age'
 
 const goBack = () => {
   window.history.back()

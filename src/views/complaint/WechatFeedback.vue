@@ -243,7 +243,7 @@
           <div class="table-cell" style="width: 100px; flex-shrink: 0;">{{ item.staffName || '-' }}</div>
           <div class="table-cell" style="width: 100px; flex-shrink: 0;">{{ getStaffCategoryText(item.staffCategory) }}</div>
           <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ getGenderText(item.gender) }}</div>
-          <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ item.age || '-' }}</div>
+          <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ formatAge(toAgeMonths(item), '-') }}</div>
           <div class="table-cell" style="width: 150px; flex-shrink: 0;">{{ item.submitTime }}</div>
           <div class="table-cell" style="flex: 1; min-width: 200px;">
             <span class="content-preview" @click="showDetail(item)">{{ item.description }}</span>
@@ -331,7 +331,7 @@
               </div>
               <div class="detail-item">
                 <span class="detail-label">年龄：</span>
-                <span class="detail-value">{{ currentFeedback.age || '-' }}</span>
+                <span class="detail-value">{{ formatAge(toAgeMonths(currentFeedback), '-') }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">提交时间：</span>
@@ -456,6 +456,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { regionData, getCitiesByProvince, getDistrictsByCity } from '../../utils/regionData'
+import { formatAge, toAgeMonths, matchAgeRange } from '../../utils/age'
 import { useHandleResultTemplates } from '../../composables/useHandleResultTemplates'
 
 const showWarningAlert = ref(true)
@@ -642,7 +643,7 @@ const handleReset = () => {
 
 const feedbackList = ref([
   { id: 1, submitterName: '张先生', wechatNickname: '张***', phone: '13800138001', patientNo: 'P202606001', category: 'complaint', feedbackType: '服务态度', relation: 'self', province: '广东省', city: '深圳市', district: '福田区', staffDept: '内科', staffName: '李医生', staffCategory: 'doctor', gender: 'male', age: 35, submitTime: '2026-06-07 14:30:00', description: '门诊挂号处工作人员态度冷漠，排队等候时间过长，希望改进服务流程。', status: 0, endTime: null, rating: null, handleResult: '', images: [] },
-  { id: 2, submitterName: '李女士', wechatNickname: '幸福***', phone: '13800138002', patientNo: 'P202606002', category: 'suggestion', feedbackType: '就医流程', relation: 'family', province: '广东省', city: '广州市', district: '天河区', staffDept: '门诊', staffName: '王护士', staffCategory: 'nurse', gender: 'female', age: 28, submitTime: '2026-06-06 10:20:00', description: '建议增加自助挂号机数量，减少排队等候时间。', status: 1, endTime: null, rating: null, handleResult: '', images: ['https://via.placeholder.com/100'] },
+  { id: 2, submitterName: '李女士', wechatNickname: '幸福***', phone: '13800138002', patientNo: 'P202606002', category: 'suggestion', feedbackType: '就医流程', relation: 'family', province: '广东省', city: '广州市', district: '天河区', staffDept: '门诊', staffName: '王护士', staffCategory: 'nurse', gender: 'female', age: 0, ageMonths: 8, submitTime: '2026-06-06 10:20:00', description: '建议增加自助挂号机数量，减少排队等候时间。', status: 1, endTime: null, rating: null, handleResult: '', images: ['https://via.placeholder.com/100'] },
   { id: 3, submitterName: '王阿姨', wechatNickname: '健康***', phone: '13800138003', patientNo: 'P202605003', category: 'complaint', feedbackType: '医疗质量', relation: 'self', province: '北京市', city: '北京市', district: '海淀区', staffDept: '外科', staffName: '张主任', staffCategory: 'doctor', gender: 'female', age: 56, submitTime: '2026-06-05 15:15:00', description: '对检查结果有疑问，医生解释不够详细，希望得到更专业的解答。', status: 2, endTime: '2026-06-06 10:00:00', rating: null, handleResult: '已安排专家进行详细解答，患者表示满意。', images: [] },
   { id: 4, submitterName: '陈先生', wechatNickname: '阳光***', phone: '13800138004', patientNo: 'P202605004', category: 'consult', feedbackType: '其他', relation: 'friend', province: '上海市', city: '上海市', district: '浦东新区', staffDept: '', staffName: '', staffCategory: '', gender: 'male', age: 42, submitTime: '2026-06-04 09:30:00', description: '请问周末是否可以做体检？需要提前预约吗？', status: 3, endTime: '2026-06-04 11:00:00', rating: 5, ratingContent: '回复很及时，解答很详细，非常满意！', handleResult: '周末可以进行体检，建议提前一周预约。', images: [] },
   { id: 5, submitterName: '刘女士', wechatNickname: '平安***', phone: '13800138005', patientNo: 'P202605005', category: 'thanks', feedbackType: '服务态度', relation: 'self', province: '广东省', city: '深圳市', district: '南山区', staffDept: '内科', staffName: '陈医生', staffCategory: 'doctor', gender: 'female', age: 32, submitTime: '2026-06-03 16:45:00', description: '感谢陈医生的耐心诊治，服务态度非常好，病情得到了有效控制。', status: 3, endTime: '2026-06-04 10:00:00', rating: 5, ratingContent: '非常满意，医生很专业', handleResult: '已转达感谢，继续保持优质服务。', images: ['https://via.placeholder.com/100', 'https://via.placeholder.com/100'] }
@@ -666,8 +667,7 @@ const filteredData = computed(() => {
     if (appliedForm.value.staffCategory && item.staffCategory !== appliedForm.value.staffCategory) return false
     if (appliedForm.value.phone && !String(item.phone || '').includes(appliedForm.value.phone)) return false
     if (appliedForm.value.gender && item.gender !== appliedForm.value.gender) return false
-    if (appliedForm.value.minAge !== '' && Number(item.age) < Number(appliedForm.value.minAge)) return false
-    if (appliedForm.value.maxAge !== '' && Number(item.age) > Number(appliedForm.value.maxAge)) return false
+    if (!matchAgeRange(toAgeMonths(item), appliedForm.value.minAge, appliedForm.value.maxAge)) return false
     const submitDate = String(item.submitTime || '').slice(0, 10)
     if (appliedForm.value.startDate && submitDate < appliedForm.value.startDate.slice(0, 10)) return false
     if (appliedForm.value.endDate && submitDate > appliedForm.value.endDate.slice(0, 10)) return false

@@ -248,7 +248,7 @@
           <div class="table-cell" style="width: 100px; flex-shrink: 0;">{{ item.staffName || '-' }}</div>
           <div class="table-cell" style="width: 100px; flex-shrink: 0;">{{ getStaffCategoryText(item.staffCategory) }}</div>
           <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ getGenderText(item.gender) }}</div>
-          <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ item.age || '-' }}</div>
+          <div class="table-cell" style="width: 80px; flex-shrink: 0;">{{ formatAge(toAgeMonths(item), '-') }}</div>
           <div class="table-cell" style="width: 150px; flex-shrink: 0;">{{ item.submitTime }}</div>
           <div class="table-cell" style="flex: 1; min-width: 200px;">
             <span class="content-preview" @click="showDetail(item)">{{ item.description }}</span>
@@ -340,7 +340,7 @@
               </div>
               <div class="detail-item">
                 <span class="detail-label">年龄：</span>
-                <span class="detail-value">{{ currentFeedback.age || '-' }}</span>
+                <span class="detail-value">{{ formatAge(toAgeMonths(currentFeedback), '-') }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">提交时间：</span>
@@ -465,6 +465,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { regionData, getCitiesByProvince, getDistrictsByCity } from '../../utils/regionData'
+import { formatAge, toAgeMonths, matchAgeRange } from '../../utils/age'
 import { useHandleResultTemplates } from '../../composables/useHandleResultTemplates'
 
 const showWarningAlert = ref(true)
@@ -653,7 +654,7 @@ const handleReset = () => {
 }
 
 const feedbackList = ref([
-  { id: 1, submitterName: '赵先生', email: 'zhaoxs@example.com', phone: '13900139001', sourcePage: '医院官网-联系我们', category: 'consult', feedbackType: '其他', relation: 'self', province: '广东省', city: '广州市', district: '天河区', staffDept: '', staffName: '', staffCategory: '', gender: 'male', age: 45, submitTime: '2026-06-07 11:20:00', description: '想了解医院的体检套餐有哪些，价格分别是多少？', status: 0, endTime: null, rating: null, handleResult: '', images: [] },
+  { id: 1, submitterName: '赵先生', email: 'zhaoxs@example.com', phone: '13900139001', sourcePage: '医院官网-联系我们', category: 'consult', feedbackType: '其他', relation: 'self', province: '广东省', city: '广州市', district: '天河区', staffDept: '', staffName: '', staffCategory: '', gender: 'male', age: 3, ageMonths: 44, submitTime: '2026-06-07 11:20:00', description: '想了解医院的体检套餐有哪些，价格分别是多少？', status: 0, endTime: null, rating: null, handleResult: '', images: [] },
   { id: 2, submitterName: '孙女士', email: 'sunls@example.com', phone: '13900139002', sourcePage: '医院官网-投诉建议', category: 'suggestion', feedbackType: '就医流程', relation: 'family', province: '广东省', city: '深圳市', district: '南山区', staffDept: '门诊', staffName: '王护士', staffCategory: 'nurse', gender: 'female', age: 32, submitTime: '2026-06-06 16:30:00', description: '建议在网站首页增加在线咨询功能，方便患者随时咨询。', status: 1, endTime: null, rating: null, handleResult: '', images: [] },
   { id: 3, submitterName: '周先生', email: 'zhouxs@example.com', phone: '13900139003', sourcePage: '医院官网-服务指南', category: 'complaint', feedbackType: '服务态度', relation: 'self', province: '北京市', city: '北京市', district: '朝阳区', staffDept: '前台', staffName: '李护士', staffCategory: 'nurse', gender: 'male', age: 50, submitTime: '2026-06-05 09:45:00', description: '昨天去医院咨询，前台工作人员态度非常不好，希望能加强服务培训。', status: 2, endTime: '2026-06-05 14:00:00', rating: null, handleResult: '已通知相关部门加强服务培训，对该员工进行了批评教育。', images: [] },
   { id: 4, submitterName: '吴女士', email: 'wuws@example.com', phone: '13900139004', sourcePage: '医院官网-意见反馈', category: 'suggestion', feedbackType: '医疗质量', relation: 'friend', province: '上海市', city: '上海市', district: '浦东新区', staffDept: '内科', staffName: '张医生', staffCategory: 'doctor', gender: 'female', age: 38, submitTime: '2026-06-04 14:00:00', description: '建议增加更多专家号源，方便患者预约。', status: 3, endTime: '2026-06-05 10:00:00', rating: 4, ratingContent: '回复很及时，期待改进', handleResult: '已将建议提交给相关部门，正在研究增加号源的可行性。', images: [] },
@@ -680,8 +681,7 @@ const filteredData = computed(() => {
     if (appliedForm.value.staffCategory && item.staffCategory !== appliedForm.value.staffCategory) return false
     if (appliedForm.value.phone && !String(item.phone || '').includes(appliedForm.value.phone)) return false
     if (appliedForm.value.gender && item.gender !== appliedForm.value.gender) return false
-    if (appliedForm.value.minAge !== '' && Number(item.age) < Number(appliedForm.value.minAge)) return false
-    if (appliedForm.value.maxAge !== '' && Number(item.age) > Number(appliedForm.value.maxAge)) return false
+    if (!matchAgeRange(toAgeMonths(item), appliedForm.value.minAge, appliedForm.value.maxAge)) return false
     const submitDate = String(item.submitTime || '').slice(0, 10)
     if (appliedForm.value.startDate && submitDate < appliedForm.value.startDate.slice(0, 10)) return false
     if (appliedForm.value.endDate && submitDate > appliedForm.value.endDate.slice(0, 10)) return false
