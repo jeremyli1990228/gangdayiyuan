@@ -56,6 +56,69 @@ export const formatAge = (ageMonths, unknownText = '未提供') => {
   return months === 0 ? `${years}岁` : `${years}岁${months}个月`
 }
 
+// 现有系统年龄输入解析：支持 35、3岁/3年、3岁8个月/3年8/3年8个月、3岁半/3年半、18个月、半岁/半年
+// 返回 { value: 月龄 | null } 或 { error: '提示' }
+export const parseAge = (input) => {
+  if (input === null || input === undefined) return { value: null }
+  const text = String(input)
+    .replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/\s+/g, '')
+  if (!text) return { value: null }
+
+  const invalid = { error: '请输入正确的年龄格式，如：35、3岁8个月、18个月' }
+  const MAX_YEARS = 150
+  const MAX_MONTHS = MAX_YEARS * 12
+
+  // 纯数字：按整岁
+  if (/^\d+$/.test(text)) {
+    const years = Number(text)
+    if (years <= 0 || years > MAX_YEARS) return invalid
+    return { value: years * 12 }
+  }
+
+  // 半岁 / 半年
+  if (/^半(岁|年)$/.test(text)) return { value: 6 }
+
+  // X岁半 / X年半
+  let m = text.match(/^(\d+)(岁|年|周岁)半$/)
+  if (m) {
+    const years = Number(m[1])
+    const total = years * 12 + 6
+    if (years < 0 || years > MAX_YEARS || total <= 0 || total > MAX_MONTHS) return invalid
+    return { value: total }
+  }
+
+  // X个月 / X月
+  m = text.match(/^(\d+)(个月|月)$/)
+  if (m) {
+    const months = Number(m[1])
+    if (months <= 0 || months > MAX_MONTHS) return invalid
+    return { value: months }
+  }
+
+  // X岁/年 [Y个月]（如 3岁、3年、3岁8个月、3年8、3岁零8个月）
+  m = text.match(/^(\d+)(岁|年|周岁)(?:零?(\d+)(个月|月)?)?$/)
+  if (m) {
+    const years = Number(m[1])
+    const months = m[3] ? Number(m[3]) : 0
+    if (years < 0 || years > MAX_YEARS || months < 0 || months > 11) return invalid
+    const total = years * 12 + months
+    if (total <= 0 || total > MAX_MONTHS) return invalid
+    return { value: total }
+  }
+
+  return invalid
+}
+
+// 现有系统年龄输出格式：整岁为纯数字（如 115），含月为「X年Y个月」（如 3年8个月），不足一岁为「Y个月」
+export const formatAgeInput = (ageMonths) => {
+  const parts = splitMonths(ageMonths)
+  if (!parts) return ''
+  const { years, months } = parts
+  if (years <= 0) return `${months}个月`
+  return months === 0 ? `${years}` : `${years}年${months}个月`
+}
+
 // 统计分桶：按完整岁归桶（向下取整），空值/非法归「未知」
 export const getAgeBucket = (ageMonths) => {
   const parts = splitMonths(ageMonths)

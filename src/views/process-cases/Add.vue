@@ -42,14 +42,9 @@
         <div class="form-row">
           <div class="form-item">
             <label>年龄</label>
-            <div class="age-group">
-              <input type="number" placeholder="岁" class="form-input age-years" min="0" max="150" v-model.number="patientAge.years">
-              <span class="age-unit">岁</span>
-              <select class="form-select age-months" v-model.number="patientAge.months">
-                <option v-for="m in 12" :key="m - 1" :value="m - 1">{{ m - 1 }}</option>
-              </select>
-              <span class="age-unit">个月</span>
-            </div>
+            <input type="text" placeholder="请输入年龄，如：35、3岁8个月、18个月" class="form-input age-input" maxlength="10" v-model="patientAgeText" @blur="normalizeAge('patient')">
+            <div class="age-format-tip">年龄格式：纯数字（如 35）、X岁/年（如 3岁、3年）、X岁/年Y个月（如 3岁8个月、3年8、3岁半）、X个月（如 18个月）</div>
+            <div class="age-error" v-if="ageErrors.patient">{{ ageErrors.patient }}</div>
           </div>
         </div>
         <div class="form-row">
@@ -110,14 +105,9 @@
         <div class="form-row">
           <div class="form-item">
             <label>年龄</label>
-            <div class="age-group">
-              <input type="number" placeholder="岁" class="form-input age-years" min="0" max="150" v-model.number="feedbackAge.years">
-              <span class="age-unit">岁</span>
-              <select class="form-select age-months" v-model.number="feedbackAge.months">
-                <option v-for="m in 12" :key="m - 1" :value="m - 1">{{ m - 1 }}</option>
-              </select>
-              <span class="age-unit">个月</span>
-            </div>
+            <input type="text" placeholder="请输入年龄，如：35、3岁8个月、18个月" class="form-input age-input" maxlength="10" v-model="feedbackAgeText" @blur="normalizeAge('feedback')">
+            <div class="age-format-tip">年龄格式：纯数字（如 35）、X岁/年（如 3岁、3年）、X岁/年Y个月（如 3岁8个月、3年8、3岁半）、X个月（如 18个月）</div>
+            <div class="age-error" v-if="ageErrors.feedback">{{ ageErrors.feedback }}</div>
           </div>
         </div>
         <div class="form-row">
@@ -575,7 +565,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { toMonths, splitMonths } from '../../utils/age'
+import { toMonths, parseAge, formatAgeInput } from '../../utils/age'
 import { getCase, saveCase, generateCaseNo, formatDateTime } from '../../utils/caseStore'
 
 const router = useRouter()
@@ -627,9 +617,21 @@ const form = reactive({
   results: []
 })
 
-// 年龄：岁 + 月（月 0-11），提交时用 toMonths() 换算为 ageMonths（唯一真值）
-const patientAge = ref({ years: '', months: 0 })
-const feedbackAge = ref({ years: '', months: 0 })
+// 年龄：与现有系统一致的单输入框，支持 35 / 3岁8个月 / 3年8 / 3岁半 / 18个月 等格式，提交时解析为 ageMonths
+const patientAgeText = ref('')
+const feedbackAgeText = ref('')
+const ageErrors = reactive({ patient: '', feedback: '' })
+
+// 失焦时校验年龄格式（保持用户输入，保存/详情按统一格式输出）
+const normalizeAge = (field) => {
+  const text = field === 'patient' ? patientAgeText.value : feedbackAgeText.value
+  if (!String(text || '').trim()) {
+    ageErrors[field] = ''
+    return
+  }
+  const res = parseAge(text)
+  ageErrors[field] = res.error || ''
+}
 
 // 病历摘要
 const medicalRecords = ref([])
@@ -757,8 +759,8 @@ const saveToLocalStorage = () => {
   if (isEdit.value) return
   const data = {
     form: clonePlain(form),
-    patientAge: { ...patientAge.value },
-    feedbackAge: { ...feedbackAge.value },
+    patientAgeText: patientAgeText.value,
+    feedbackAgeText: feedbackAgeText.value,
     medicalRecords: clonePlain(medicalRecords.value),
     followupRecords: clonePlain(followupRecords.value),
     lastSaveTime: formatDateTime(),
@@ -794,8 +796,10 @@ const loadFromLocalStorage = () => {
         form[key] = data.form[key]
       }
     })
-    if (data.patientAge) patientAge.value = { years: data.patientAge.years ?? '', months: Number(data.patientAge.months) || 0 }
-    if (data.feedbackAge) feedbackAge.value = { years: data.feedbackAge.years ?? '', months: Number(data.feedbackAge.months) || 0 }
+    if (typeof data.patientAgeText === 'string') patientAgeText.value = data.patientAgeText
+    else if (data.patientAge) patientAgeText.value = formatAgeInput(toMonths(data.patientAge.years, data.patientAge.months))
+    if (typeof data.feedbackAgeText === 'string') feedbackAgeText.value = data.feedbackAgeText
+    else if (data.feedbackAge) feedbackAgeText.value = formatAgeInput(toMonths(data.feedbackAge.years, data.feedbackAge.months))
     if (Array.isArray(data.medicalRecords)) medicalRecords.value = data.medicalRecords
     if (data.followupRecords) {
       Object.keys(followupRecords.value).forEach(key => {
@@ -883,10 +887,10 @@ const loadEditCase = () => {
   form.customPersonnel = data.involve?.customPersonnel === '-' ? '' : (data.involve?.customPersonnel || '')
   form.results = Array.isArray(data.results) ? [...data.results] : []
 
-  const p = splitMonths(data.patient?.ageMonths)
-  patientAge.value = p ? { years: p.years, months: p.months } : { years: '', months: 0 }
-  const f = splitMonths(data.feedback?.ageMonths)
-  feedbackAge.value = f ? { years: f.years, months: f.months } : { years: '', months: 0 }
+  patientAgeText.value = formatAgeInput(data.patient?.ageMonths)
+  feedbackAgeText.value = formatAgeInput(data.feedback?.ageMonths)
+  ageErrors.patient = ''
+  ageErrors.feedback = ''
 
   medicalRecords.value = Array.isArray(data.medicalRecords) ? clonePlain(data.medicalRecords) : []
   Object.keys(followupRecords.value).forEach(key => {
@@ -895,16 +899,14 @@ const loadEditCase = () => {
 }
 
 // 年龄校验：未填写返回 null；填写非法返回 error
-const resolveAgeMonths = (ageRef, label) => {
-  const rawYears = ageRef.value.years
-  const rawMonths = Number(ageRef.value.months) || 0
-  if (rawYears === '' || rawYears === null || rawYears === undefined) {
-    if (rawMonths > 0) return { error: `${label}：请输入岁数（0–150）` }
-    return { value: null }
+const resolveAgeMonths = (ageText, field, label) => {
+  const res = parseAge(ageText.value)
+  if (res.error) {
+    ageErrors[field] = res.error
+    return { error: `${label}：${res.error}` }
   }
-  const months = toMonths(rawYears, rawMonths)
-  if (!months) return { error: `${label}：请输入有效的年龄（岁 0–150，月 0–11，不能为 0 岁 0 个月）` }
-  return { value: months }
+  ageErrors[field] = ''
+  return { value: res.value }
 }
 
 // 生成案件 / 直接归档 / 保存修改
@@ -930,9 +932,9 @@ const submitCase = (status) => {
     return
   }
 
-  const patientAgeResult = resolveAgeMonths(patientAge, '患者年龄')
+  const patientAgeResult = resolveAgeMonths(patientAgeText, 'patient', '患者年龄')
   if (patientAgeResult.error) { alert(patientAgeResult.error); return }
-  const feedbackAgeResult = resolveAgeMonths(feedbackAge, '反馈人年龄')
+  const feedbackAgeResult = resolveAgeMonths(feedbackAgeText, 'feedback', '反馈人年龄')
   if (feedbackAgeResult.error) { alert(feedbackAgeResult.error); return }
 
   const existing = isEdit.value ? getCase(editCaseNo.value) : null
@@ -1715,5 +1717,22 @@ onUnmounted(() => {
   font-size: 14px;
   color: #666;
   white-space: nowrap;
+}
+
+/* 年龄：现有系统单输入框形式 */
+.age-input {
+  width: 320px;
+}
+
+.age-format-tip {
+  font-size: 12px;
+  color: #999;
+  line-height: 1.5;
+  max-width: 720px;
+}
+
+.age-error {
+  font-size: 12px;
+  color: #ff4d4f;
 }
 </style>

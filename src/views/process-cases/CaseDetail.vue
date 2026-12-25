@@ -83,7 +83,7 @@
             </tr>
             <tr>
               <th>年龄</th>
-              <td>{{ formatAge(toAgeMonths(patientInfo), '-') }}</td>
+              <td>{{ formatAgeInput(toAgeMonths(patientInfo)) || '-' }}</td>
             </tr>
             <tr>
               <th>性别</th>
@@ -116,7 +116,7 @@
             </tr>
             <tr>
               <th>年龄</th>
-              <td>{{ formatAge(toAgeMonths(feedbackPerson), '-') }}</td>
+              <td>{{ formatAgeInput(toAgeMonths(feedbackPerson)) || '-' }}</td>
             </tr>
           </tbody>
         </table>
@@ -400,7 +400,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { formatAge, toAgeMonths } from '../../utils/age'
+import { formatAgeInput, toAgeMonths } from '../../utils/age'
 import { getCase } from '../../utils/caseStore'
 
 const route = useRoute()
